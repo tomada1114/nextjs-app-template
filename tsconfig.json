@@ -74,7 +74,7 @@
   // diagnostic twice, at a path nobody may edit, so this glob excludes
   // anything *nested inside* an immediate subdirectory of `.claude/skills/`
   // -- for every skill, present or future, without naming one -- while still
-  // type-checking a hypothetical Codex-only file added directly under
+  // type-checking a hypothetical loose file added directly under
   // `.claude/skills/` itself (outside any subdirectory) -- unlike
   // eslint.config.mjs's globalIgnores and .prettierignore, which ignore the
   // whole `.claude/skills/` tree and do not draw that distinction.
