@@ -3155,7 +3155,12 @@ describe("the development runtime contract fails closed", () => {
     expect(manifest.devEngines?.runtime?.onFail).toBe("error");
   });
 
-  it("checks Node APIs against the development runtime's major and minor", () => {
+  it("declares no Node API newer than the development runtime", () => {
+    // `@types/node` must share the runtime's major and may not be ahead of its
+    // minor: every declared API then exists in the runtime that runs it.
+    // Requiring an equal minor made each Node security release that bumps the
+    // minor unshippable until DefinitelyTyped published a matching minor,
+    // which pushed `.node-version` back to an older, unpatched runtime.
     const runtime = parseVersionTriple(
       readFileSync(path.join(repoRoot, ".node-version"), "utf8").trim(),
     );
@@ -3163,7 +3168,12 @@ describe("the development runtime contract fails closed", () => {
       (manifest.devDependencies?.["@types/node"] ?? "").replace(/^\D+/, ""),
     );
     expect(runtime).toBeDefined();
-    expect(nodeTypes?.slice(0, 2)).toEqual(runtime?.slice(0, 2));
+    expect(nodeTypes).toBeDefined();
+    if (runtime === undefined || nodeTypes === undefined) {
+      return;
+    }
+    expect(nodeTypes[0]).toBe(runtime[0]);
+    expect(nodeTypes[1]).toBeLessThanOrEqual(runtime[1]);
   });
 
   it("keeps Node declarations within the runtime minor on patch updates", () => {

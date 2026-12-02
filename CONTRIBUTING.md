@@ -19,11 +19,13 @@ Use the Node 24 version in `.node-version`; the running version must satisfy
 intentional hard error, and nothing in this repository runs on another Node, so there is
 no occasion to reach for the `--config.runtime-on-fail=ignore` override.
 
-Keep `@types/node` on the runtime's major and minor versions, with a patch-only `~`
-range. The runtime contract tests check that alignment against both `.node-version` and
-the `devEngines` minimum. Raise the runtime and declaration minor together; Dependabot
-leaves major and minor upgrades for that deliberate change while continuing patch
-updates.
+Keep `@types/node` on the runtime's major version and at or below its minor, with a
+patch-only `~` range, so no declared API is missing from the runtime. `.node-version`
+may run ahead of the declaration minor: a Node security release ships before
+DefinitelyTyped publishes a matching minor, and the runtime should not wait for it. The
+runtime contract tests check this against `.node-version`, and keep the `devEngines`
+minimum on the declaration's major and minor. Dependabot leaves major and minor upgrades
+of `@types/node` for that deliberate change while continuing patch updates.
 
 The install writes the Git hooks too, and nothing above has to ask for it: `lefthook`
 ships its own `postinstall`, which `pnpm-workspace.yaml` allowlists, so every non-CI
