@@ -99,6 +99,18 @@ overrides:
   # Next's build toolchain does. Drop this once postcss ships a range that
   # resolves past 3.3.18 on its own.
   postcss>nanoid: ^3.3.18
+  # GHSA-587h-7wmj-h5pm and four more advisories: vite < 8.1.6. vitest accepts
+  # ^6 || ^7 || ^8 and `pnpm update` keeps the already-locked 8.1.5, so the
+  # OSV scan fails on the lockfile. Scoped to the one edge that reaches it
+  # (dev-time test runner). Drop this once the lockfile resolves past 8.1.6
+  # without it.
+  vitest>vite: ^8.1.6
+  # GHSA-g3hv-75wg-m249: minimatch 10.x has no patched release; the fix is
+  # 11.0.1. Reached by @eslint/config-array and @typescript-eslint/typescript-estree
+  # (dev-time lint) through independent ^10 ranges, so the selector names the
+  # vulnerable range, not one edge. Drop this once those packages' own ranges
+  # resolve to 11.x.
+  "minimatch@^10.0.0": ^11.0.1
 
 # Peer-range exceptions, one graph edge each. strictPeerDependencies above
 # stays on: these three plugins arrive only as dependencies of
