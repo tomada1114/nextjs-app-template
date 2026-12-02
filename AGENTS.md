@@ -291,12 +291,12 @@ names its own boundary with its neighbours.
 A skill runs every step inline by default. On a host that can hand a step to a named
 sub-agent, a step marked for a tier may go to one of four:
 
-| Tier        | Takes                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `executor`  | a settled spec with a clear pass/fail: implementing it, adding tests, getting a check green, bulk edits |
-| `architect` | design judgment, review and bug finding, multi-file work, synthesis, a spec that still has holes        |
-| `scout`     | read-only, judgment-free research, collection and enumeration that changes no files                     |
-| `worker`    | single-shot, tool-free writing or checking from a complete brief                                        |
+| Tier        | Takes                                                                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `executor`  | a settled spec with a clear pass/fail: implementing it, adding tests, getting a check green, bulk edits, wide detection across many files |
+| `architect` | design judgment, review and bug finding on a bounded scope (a diff, a few files), a foundation, a spec that still has holes               |
+| `scout`     | read-only, judgment-free research, collection and enumeration that changes no files                                                       |
+| `worker`    | single-shot, tool-free writing or checking from a complete brief, or synthesis of several reports pasted into it                          |
 
 Each tier is defined once per host, and both hosts must describe the same four:
 `.claude/agents/<tier>.md` for Claude Code and `.codex/agents/<tier>.toml` for Codex
