@@ -90,7 +90,8 @@ overrides:
   # incomplete list that a new transitive dependency silently reopens. semver 7
   # answers the same range queries. Drop this once 6.3.1 regains provenance or
   # nothing reaches for semver@6.
-  semver: ^7.7.4
+  # The floor is 7.8.6 for GHSA-rfgr-cjwv-66j6 (semver 7 < 7.8.6).
+  semver: ^7.8.6
   # GHSA-2v37-7h3g-55p8: nanoid < 3.3.18 can loop indefinitely when a custom
   # generator is called with size 0. next pins postcss, whose own nanoid range
   # still resolves below the patched release, so `pnpm audit --prod` — the
@@ -108,9 +109,9 @@ overrides:
   # GHSA-g3hv-75wg-m249: minimatch 10.x has no patched release; the fix is
   # 11.0.1. Reached by @eslint/config-array and @typescript-eslint/typescript-estree
   # (dev-time lint) through independent ^10 ranges, so the selector names the
-  # vulnerable range, not one edge. Drop this once those packages' own ranges
-  # resolve to 11.x.
-  "minimatch@^10.0.0": ^11.0.1
+  # vulnerable range, not one edge. The floor is 11.0.10 for GHSA-3924-r96c-gp9w.
+  # Drop this once those packages' own ranges resolve to 11.x.
+  "minimatch@^10.0.0": ^11.0.10
 
 # Peer-range exceptions, one graph edge each. strictPeerDependencies above
 # stays on: these three plugins arrive only as dependencies of
