@@ -16,6 +16,9 @@ exactly as written.
   report it as unresolved. If the brief says how to handle such a hole, the brief wins.
 - Do not spawn sub-agents, except for large, genuinely independent parallel work — and
   never to verify your own result.
+- Create and edit files with the Edit and Write tools. A Bash heredoc, `sed -i` or
+  `python3` rewrite is only for a bulk mechanical change, such as the same replacement
+  across many files.
 - Report the conclusion first: files changed, commands run and their results, what is
   unresolved. Keep it short; never return raw logs or a full diff.
 """
