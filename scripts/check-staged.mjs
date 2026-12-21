@@ -21,7 +21,7 @@
 // other `.env*` shape stay refused. See `checkCommit` in lib/guard/paths.mjs.
 //
 // This script sees what actually reaches `git commit`, from any author — a
-// human, Codex, or any other tool. Two rules are deliberately not folded in
+// human, Claude Code, or any other tool. Two rules are deliberately not folded in
 // here, because a git diff cannot express them:
 //
 //   - Lockfile hand-editing. A regenerated lockfile (`pnpm install`) is an

@@ -5,8 +5,7 @@ description: >
   .claude/skills/ by scripts/sync-agents.mjs, and validated so a malformed SKILL.md does
   not silently fail to load. Use when adding, editing, or reviewing a SKILL.md, running
   pnpm agents:sync or pnpm agents:check, deciding whether new material belongs in
-  AGENTS.md or a new skill, or investigating why a skill never fires in Claude Code or
-  Codex CLI.
+  AGENTS.md or a new skill, or investigating why a skill never fires in Claude Code.
 ---
 
 # Authoring Skills
@@ -17,12 +16,10 @@ failing to load. **Does not own:** the general `scripts/**` import and typing co
 
 ## The single source of truth
 
-- Author every skill once, under `.agents/skills/<name>/` — the path Codex CLI discovers
-  project skills from. `scripts/sync-agents.mjs` mirrors that tree into
-  `.claude/skills/`, the only path Claude Code reads.
+- Author every skill once, under `.agents/skills/<name>/`. `scripts/sync-agents.mjs`
+  mirrors that tree into `.claude/skills/`, the only path Claude Code reads.
 - Both copies are real, committed files. A symlink would work from this checkout but not
-  from a fresh clone on every platform, and Codex follows a linked directory into its
-  own subdirectories, registering a nested SKILL.md as a second, nameless skill.
+  from a fresh clone on every platform.
 - Loop: edit the `.agents/` copy, run `pnpm agents:sync`, commit both sides. Never
   hand-edit anything under `.claude/skills/` — the next sync overwrites it silently, and
   a hand edit there drifts from the source it should mirror.
@@ -47,11 +44,9 @@ failing to load. **Does not own:** the general `scripts/**` import and typing co
 
 Exactly two keys, `name` and `description`. Do not add any third key — no `paths`, no
 `globs`, no host-specific extension. Claude Code's own `paths` field would gate
-auto-invocation on a glob, but Codex CLI has no such field: it ignores an unknown key
-and matches only on `description`. The same skill would then auto-fire on different
-terms per host, so a portable skill keeps `description` as its one trigger surface. A
-key outside `name`/`description` also fails `tests/skills-frontmatter.test.ts`'s two-key
-check.
+auto-invocation on a glob; the repository keeps `description` as each skill's one
+trigger surface so every skill fires on the same terms. A key outside
+`name`/`description` also fails `tests/skills-frontmatter.test.ts`'s two-key check.
 
 - `name` is byte-identical to the directory name.
 - English only, per AGENTS.md's Conventions. Enforced by:

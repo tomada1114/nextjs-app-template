@@ -4,19 +4,18 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-// A sub-agent definition that does not parse, or names a tier the other host
-// lacks, fails nowhere else: the host just skips it, and a step handed to that
-// tier silently runs as some other agent — a same-named one from a developer's
-// home directory, or a host's built-in. AGENTS.md's "Sub-agents" says both
-// hosts define the same four tiers; this file is what holds it to that.
+// A sub-agent definition that does not parse, or names a tier that is
+// missing, fails nowhere else: the host just skips it, and a step handed to
+// that tier silently runs as some other agent — a same-named one from a
+// developer's home directory, or a host's built-in. AGENTS.md's "Sub-agents"
+// defines the four tiers; this file is what holds the directory to that.
 //
-// Both formats are parsed here rather than by adding a YAML or TOML dependency:
-// the files are this repository's own, and each parser accepts only the subset
-// they are written in and rejects the rest, so a definition that drifts outside
-// it fails loudly instead of being half-read.
+// The frontmatter is parsed here rather than by adding a YAML dependency: the
+// files are this repository's own, and the parser accepts only the subset they
+// are written in and rejects the rest, so a definition that drifts outside it
+// fails loudly instead of being half-read.
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const claudeAgentsDirectory = path.join(repoRoot, ".claude", "agents");
-const codexAgentsDirectory = path.join(repoRoot, ".codex", "agents");
 
 /**
  * The four tiers, as AGENTS.md's "Sub-agents" defines them. The files are
@@ -30,18 +29,6 @@ const TIERS = [
   { name: "worker" },
 ] as const;
 
-/**
- * Every key a Codex definition here declares: the three Codex CLI requires,
- * plus the effort. No `model`, and no `sandbox_mode` or other permission
- * setting — what a sub-agent may run is not this file's to widen.
- */
-const CODEX_KEYS = [
-  "description",
-  "developer_instructions",
-  "model_reasoning_effort",
-  "name",
-] as const;
-
 /** Every key a Claude Code definition here must declare. */
 const CLAUDE_KEYS = ["description", "effort", "model", "name"] as const;
 
@@ -50,60 +37,6 @@ const CLAUDE_KEYS = ["description", "effort", "model", "name"] as const;
  * a tier may do (the read-only `scout` drops the editing tools).
  */
 const CLAUDE_OPTIONAL_KEYS = ["disallowedTools"] as const;
-
-const KEY_LINE = /^([A-Za-z_][\w-]*)[ \t]*=[ \t]*(.*)$/u;
-const MULTILINE_DELIMITER = '"""';
-
-/**
- * Parse the subset of TOML this repository writes a Codex agent in: top-level
- * `key = "basic string"` pairs and `key = """` multi-line basic strings, with
- * `#` comment lines and blank lines between them.
- *
- * @param {string} source - The full contents of a `.codex/agents/*.toml` file.
- * @returns {Record<string, string>} Every key the file declares.
- * @throws {Error} On a table header, a non-string value, an escape sequence,
- *   a key declared twice, or a multi-line string that is never closed.
- */
-function parseAgentToml(source: string): Record<string, string> {
-  const lines = source.split("\n");
-  const fields: Record<string, string> = {};
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? "";
-    if (line.trim() === "" || line.trimStart().startsWith("#")) continue;
-    const keyed = KEY_LINE.exec(line);
-    if (!keyed) {
-      throw new Error(`TOML line is not a top-level key/value pair: ${line}`);
-    }
-    const [, key = "", rawValue = ""] = keyed;
-    if (key in fields) {
-      throw new Error(`TOML declares "${key}" more than once`);
-    }
-    let value: string;
-    if (rawValue === MULTILINE_DELIMITER) {
-      // TOML drops the newline right after the opening delimiter, which is
-      // where this subset always puts it.
-      const close = lines.indexOf(MULTILINE_DELIMITER, index + 1);
-      if (close === -1) {
-        throw new Error(`TOML multi-line string for "${key}" is never closed`);
-      }
-      value = lines.slice(index + 1, close).join("\n") + "\n";
-      index = close;
-    } else {
-      const single = /^"([^"\\]*)"$/u.exec(rawValue);
-      if (!single) {
-        throw new Error(`TOML value for "${key}" is not a plain basic string: ${line}`);
-      }
-      value = single[1] ?? "";
-    }
-    if (value.includes("\\")) {
-      throw new Error(
-        `TOML value for "${key}" uses an escape this parser does not read`,
-      );
-    }
-    fields[key] = value;
-  }
-  return fields;
-}
 
 /**
  * Split a Claude Code agent file into its frontmatter keys and its body.
@@ -153,20 +86,9 @@ function parseAgentMarkdown(source: string): {
   return { fields, body: lines.slice(end + 1).join("\n") };
 }
 
-/** Prose compared across hosts: line wrapping is a formatter's, not a difference. */
-function normalizeWhitespace(text: string): string {
-  return text.trim().split(/\s+/u).join(" ");
-}
-
 function readClaudeAgent(name: string): ReturnType<typeof parseAgentMarkdown> {
   return parseAgentMarkdown(
     readFileSync(path.join(claudeAgentsDirectory, `${name}.md`), "utf8"),
-  );
-}
-
-function readCodexAgent(name: string): Record<string, string> {
-  return parseAgentToml(
-    readFileSync(path.join(codexAgentsDirectory, `${name}.toml`), "utf8"),
   );
 }
 
@@ -200,72 +122,6 @@ describe("the Claude Code tier definitions under .claude/agents/", () => {
     const { fields, body } = readClaudeAgent(name);
     expect(fields["description"]).not.toBe("");
     expect(body.trim()).not.toBe("");
-  });
-});
-
-describe("the Codex CLI tier definitions under .codex/agents/", () => {
-  it("define exactly the four tiers", () => {
-    expect(readdirSync(codexAgentsDirectory).sort()).toEqual(
-      tierNames.map((name) => `${name}.toml`),
-    );
-  });
-
-  it.each(TIERS)(
-    "declare the required keys and the effort, and nothing else, in $name",
-    ({ name }) => {
-      expect(Object.keys(readCodexAgent(name)).sort()).toEqual([...CODEX_KEYS]);
-    },
-  );
-
-  it.each(TIERS)("name $name after its file", ({ name }) => {
-    expect(readCodexAgent(name)["name"]).toBe(name);
-  });
-
-  it.each(TIERS)("give $name a reasoning effort and no model", ({ name }) => {
-    const fields = readCodexAgent(name);
-    expect(fields["model_reasoning_effort"] ?? "").not.toBe("");
-    expect(fields).not.toHaveProperty("model");
-  });
-
-  it.each(TIERS)("give $name a description", ({ name }) => {
-    expect(readCodexAgent(name)["description"]).not.toBe("");
-  });
-});
-
-describe("the two hosts' definitions of one tier", () => {
-  it.each(TIERS)("give $name the same instructions on both hosts", ({ name }) => {
-    expect(
-      normalizeWhitespace(readCodexAgent(name)["developer_instructions"] ?? ""),
-    ).toBe(normalizeWhitespace(readClaudeAgent(name).body));
-  });
-});
-
-describe("parseAgentToml", () => {
-  it("reads a basic string", () => {
-    expect(parseAgentToml('name = "worker"\n')).toEqual({ name: "worker" });
-  });
-
-  it("skips comment and blank lines", () => {
-    expect(parseAgentToml('# a comment\n\nname = "worker"\n')).toEqual({
-      name: "worker",
-    });
-  });
-
-  it("drops the newline after a multi-line string's opening delimiter", () => {
-    const source = 'body = """\nFirst line.\nSecond line.\n"""\n';
-    expect(parseAgentToml(source)).toEqual({ body: "First line.\nSecond line.\n" });
-  });
-
-  it.each([
-    ["a table header", '[agent]\nname = "worker"\n', /not a top-level key/u],
-    ["a non-string value", "count = 1\n", /not a plain basic string/u],
-    ["an unterminated basic string", 'name = "worker\n', /not a plain basic string/u],
-    ["an escape in a basic string", 'name = "a\\"b"\n', /not a plain basic string/u],
-    ["an escape in a multi-line string", 'body = """\na\\nb\n"""\n', /escape/u],
-    ["a multi-line string never closed", 'body = """\ntext\n', /never closed/u],
-    ["a key declared twice", 'name = "a"\nname = "b"\n', /more than once/u],
-  ])("rejects %s", (_label, source, message) => {
-    expect(() => parseAgentToml(source)).toThrow(message);
   });
 });
 

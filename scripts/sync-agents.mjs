@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 // Mirror `.agents/skills/` into `.claude/skills/`, byte for byte.
 //
-// The skills are authored once, under `.agents/skills/` — the path Codex CLI
-// discovers project skills from. Claude Code only looks in `.claude/skills/`,
-// so the same tree has to exist there too. A symlink would satisfy both
-// lookups on this machine but not from a fresh clone on every platform, and
-// Codex follows a linked directory into its own subdirectories, registering a
-// nested `references/SKILL.md` as a skill of its own. So the second copy is a
-// real, committed one, generated from here (`pnpm agents:sync`) and checked by
+// The skills are authored once, under `.agents/skills/`. Claude Code only
+// looks in `.claude/skills/`, so the same tree has to exist there too. A
+// symlink would work on this machine but not from a fresh clone on every
+// platform. So the second copy is a real, committed one, generated from here (`pnpm agents:sync`) and checked by
 // `pnpm agents:check`, `tests/sync-agents.test.ts` and lefthook.
 //
 // `diffTrees` is exported so the test can assert the committed trees agree

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // agents:check` compares two trees byte-for-byte, Prettier formats the file
 // and `typos` spell-checks it, so a SKILL.md whose `name` disagrees with its
 // directory — or whose frontmatter does not parse at all — mirrors cleanly,
-// passes every check, and simply never loads in Claude Code or Codex CLI.
+// passes every check, and simply never loads in Claude Code.
 // Nothing reports it; the skill is just silently absent.
 //
 // The frontmatter this repository writes is deliberately small (two keys, one
@@ -20,8 +20,8 @@ const agentsMdPath = path.join(repoRoot, "AGENTS.md");
 
 /**
  * The frontmatter keys a skill in this repository may declare. Claude Code
- * accepts a wider set and Codex CLI documents only these two, so the
- * intersection is what both hosts are guaranteed to honour.
+ * accepts a wider set; this repository keeps to these two so every skill is
+ * triggered by its `description` alone.
  */
 const ALLOWED_KEYS = ["name", "description"] as const;
 
@@ -89,7 +89,7 @@ function parseFrontmatter(source: string): Record<string, string> {
       // nesting a mapping inside the value and rejects the line. Every skill
       // in this repository writes its description as a folded block scalar
       // for exactly this reason: a plain scalar that happened to work here
-      // still breaks Codex CLI's real YAML loader (openai/codex#8609).
+      // still breaks a real YAML loader.
       if (/:[ \t]/u.test(rawValue)) {
         throw new Error(
           `frontmatter value for "${key}" is a plain scalar containing an unquoted ": ", which is not valid YAML: ${line}`,
@@ -282,7 +282,7 @@ describe("parseFrontmatter", () => {
   it("rejects a plain scalar value with an unquoted colon-space", () => {
     // Valid YAML would read the second colon as opening a nested mapping;
     // real parsers reject or mangle it, so a scalar shaped like this must
-    // never be accepted here either. See openai/codex#8609.
+    // never be accepted here either.
     expect(() =>
       parseFrontmatter("---\nname: a\ndescription: bad: value\n---\n"),
     ).toThrow(/unquoted ": "/u);
