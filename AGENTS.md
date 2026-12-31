@@ -60,8 +60,9 @@ pnpm repo:ruleset  # writes to GitHub: apply .github/rulesets/; needs an admin, 
 - Hooks and CI call these scripts and define no check of their own.
 - Remove files with `pnpm clean`, not `rm -rf`: the script refuses a path that leaves
   the repository.
-- The Node and pnpm versions are pinned in `.node-version` and `package.json`. Do not
-  relax `devEngines`, and do not run the checks on another version.
+- `package.json` pins Node and pnpm, and `pnpm install` fetches both. Do not relax
+  `devEngines`, and start a script through `pnpm run` or `pnpm exec`: plain `node` may
+  be another version.
 
 ### Running a server without taking over the developer's
 

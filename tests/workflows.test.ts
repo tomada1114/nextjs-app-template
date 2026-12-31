@@ -3113,114 +3113,46 @@ describe("workflow regression checks for repository automation", () => {
   });
 });
 
-/**
- * Parse a `major.minor.patch` string into its three numbers.
- *
- * @remarks
- * Anchored on all three parts on purpose: a bare major such as `"24"` returns
- * `undefined` rather than a triple padded with zeros, because that bare form
- * is exactly the shape that let `.node-version` under-state `devEngines`'
- * minimum while the two still compared equal.
- */
+/** Parse a full `major.minor.patch`, or return `undefined` for anything shorter. */
 function parseVersionTriple(value: string): [number, number, number] | undefined {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(value);
-  if (match === null) {
-    return undefined;
-  }
-  const [, majorText, minorText, patchText] = match;
-  if (majorText === undefined || minorText === undefined || patchText === undefined) {
-    return undefined;
-  }
-  return [Number(majorText), Number(minorText), Number(patchText)];
+  const [major, minor, patch] = (match ?? []).slice(1).map(Number);
+  return major === undefined || minor === undefined || patch === undefined
+    ? undefined
+    : [major, minor, patch];
 }
 
-/** Negative when `a` is older than `b`, positive when newer, zero when equal. */
-function compareVersionTriples(
-  a: [number, number, number],
-  b: [number, number, number],
-): number {
-  const [aMajor, aMinor, aPatch] = a;
-  const [bMajor, bMinor, bPatch] = b;
-  if (aMajor !== bMajor) {
-    return aMajor - bMajor;
-  }
-  if (aMinor !== bMinor) {
-    return aMinor - bMinor;
-  }
-  return aPatch - bPatch;
-}
+describe("every checkout runs the same Node.js", () => {
+  const nodeVersion = readFileSync(path.join(repoRoot, ".node-version"), "utf8").trim();
+  const nodeTypes = manifest.devDependencies?.["@types/node"] ?? "";
 
-describe("the development runtime contract fails closed", () => {
-  it("treats the Node 24 requirement as an error", () => {
-    expect(manifest.devEngines?.runtime?.onFail).toBe("error");
+  it("lets pnpm fetch the pinned runtime instead of depending on the machine's", () => {
+    // `pnpm run` and `pnpm exec` then use that copy, so a fresh clone or a cloud
+    // image with another Node.js still runs the checks on the pinned one.
+    expect(manifest.devEngines?.runtime).toEqual({
+      name: "node",
+      version: nodeVersion,
+      onFail: "download",
+    });
   });
 
-  it("declares no Node API newer than the development runtime", () => {
-    // `@types/node` must share the runtime's major and may not be ahead of its
-    // minor: every declared API then exists in the runtime that runs it.
-    // Requiring an equal minor made each Node security release that bumps the
-    // minor unshippable until DefinitelyTyped published a matching minor,
-    // which pushed `.node-version` back to an older, unpatched runtime.
-    const runtime = parseVersionTriple(
-      readFileSync(path.join(repoRoot, ".node-version"), "utf8").trim(),
-    );
-    const nodeTypes = parseVersionTriple(
-      (manifest.devDependencies?.["@types/node"] ?? "").replace(/^\D+/, ""),
-    );
-    expect(runtime).toBeDefined();
-    expect(nodeTypes).toBeDefined();
-    if (runtime === undefined || nodeTypes === undefined) {
-      return;
-    }
-    expect(nodeTypes[0]).toBe(runtime[0]);
-    expect(nodeTypes[1]).toBeLessThanOrEqual(runtime[1]);
+  it("pins one exact version", () => {
+    // A bare major can resolve to a release too old for `import.meta.main`, where
+    // `check:staged` would exit 0 without checking anything.
+    expect(parseVersionTriple(nodeVersion)).toBeDefined();
   });
 
-  it("keeps Node declarations within the runtime minor on patch updates", () => {
-    expect(manifest.devDependencies?.["@types/node"]).toMatch(/^~\d+\.\d+\.\d+$/);
+  it("declares no Node API newer than that runtime", () => {
+    // Same major, and a minor at or below: a Node security release can then ship
+    // before DefinitelyTyped publishes the matching declarations.
+    const runtime = parseVersionTriple(nodeVersion);
+    const types = parseVersionTriple(nodeTypes.replace(/^\D+/, ""));
+    expect(types?.[0]).toBe(runtime?.[0]);
+    expect(types?.[1]).toBeLessThanOrEqual(runtime?.[1] ?? -1);
   });
 
-  it("requires an installed runtime that implements the declared Node APIs", () => {
-    const minimum = parseVersionTriple(
-      (manifest.devEngines?.runtime?.version ?? "").replace(/^\D+/, ""),
-    );
-    const nodeTypes = parseVersionTriple(
-      (manifest.devDependencies?.["@types/node"] ?? "").replace(/^\D+/, ""),
-    );
-    expect(minimum?.slice(0, 2)).toEqual(nodeTypes?.slice(0, 2));
-  });
-
-  it("keeps .node-version at or above the devEngines runtime minimum", () => {
-    // `devEngines.runtime.version` (e.g. `^24.2.0`) is what `pnpm install`
-    // enforces locally, and `.node-version` is what a version manager
-    // materializes and what `node-version-file` resolves in ci.yml,
-    // pr-label.yml and security-audit.yml. Comparing only the major version
-    // let `.node-version` state a bare "24" — which a version manager can
-    // resolve to an already-installed 24.0.x or 24.1.x below the stated
-    // minimum — while this check still passed. That gap is exactly what
-    // leaves `import.meta.main` `undefined` and `check:staged`'s secret gate
-    // failing open: comparing every component of the minimum closes it.
-    const nodeVersionFile = readFileSync(
-      path.join(repoRoot, ".node-version"),
-      "utf8",
-    ).trim();
-    const minimumRange = manifest.devEngines?.runtime?.version ?? "";
-
-    const installed = parseVersionTriple(nodeVersionFile);
-    if (installed === undefined) {
-      throw new Error(
-        `.node-version must be a full major.minor.patch, got: "${nodeVersionFile}"`,
-      );
-    }
-
-    const minimum = parseVersionTriple(minimumRange.replace(/^\D+/, ""));
-    if (minimum === undefined) {
-      throw new Error(
-        `devEngines.runtime.version must state a major.minor.patch minimum, got: "${minimumRange}"`,
-      );
-    }
-
-    expect(compareVersionTriples(installed, minimum)).toBeGreaterThanOrEqual(0);
+  it("keeps the declarations within their minor on patch updates", () => {
+    expect(nodeTypes).toMatch(/^~\d+\.\d+\.\d+$/);
   });
 });
 

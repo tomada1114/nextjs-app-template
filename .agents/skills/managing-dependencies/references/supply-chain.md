@@ -21,12 +21,12 @@ the file for the current values rather than trusting a number copied here.
 - `strictPeerDependencies`: a peer range declared by an installed dependency and left
   unmet or conflicting is a hard install failure, not a warning. This is what makes the
   TypeScript ceiling in the main skill an enforced constraint instead of an advisory
-  one. The only sanctioned way past it is a `peerDependencyRules.allowedVersions` entry
-  naming one `parent>child` edge, and adding one asserts the package really does work
-  against the version it did not declare — it is not a way to quiet an inconvenient
-  failure. `overrides` is the same shape of exception for a resolved version, with the
-  same burden: prefer naming the single `parent>child` edge, say why, and say what would
-  let it be dropped. A package-wide override is the exception to that, and needs its own
+  one. The only sanctioned way past it is an `overrides` entry naming one
+  `parent>child:peer` edge, and adding one asserts the package really does work against
+  the version it did not declare — it is not a way to quiet an inconvenient failure. An
+  entry without `:peer` is the same exception for a resolved version, with the same
+  burden: prefer naming the single `parent>child` edge, say why, and say what would let
+  it be dropped. A package-wide override is the exception to that, and needs its own
   reason in the comment — that several independent edges reach the bad version, so an
   edge list would be incomplete the moment a new transitive dependency reopens it.
 - `minimumReleaseAgeStrict` and `minimumReleaseAgeIgnoreMissingTime` close two specific

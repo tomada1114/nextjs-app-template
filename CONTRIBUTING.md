@@ -2,7 +2,7 @@
 
 ## Setup
 
-Install the Node.js version in `.node-version`, then:
+With pnpm or any recent Node.js on the machine:
 
 ```sh
 scripts/setup.sh
@@ -12,20 +12,17 @@ pnpm check:quick
 The script gets the pnpm version `package.json` pins and installs from the lockfile. A
 cloud environment runs the same script.
 
-Use the Node 24 version in `.node-version`; the running version must satisfy
-`package.json`'s `devEngines.runtime.version`, which excludes other major versions —
-`.node-version` is what a version manager and CI's `node-version-file` install, and
-`devEngines` is what `pnpm install` then verifies. `devEngines.runtime.onFail` is an
-intentional hard error, and nothing in this repository runs on another Node, so there is
-no occasion to reach for the `--config.runtime-on-fail=ignore` override.
+`pnpm install` also downloads the Node.js that `devEngines.runtime` pins, and every
+`pnpm run` and `pnpm exec` uses that copy whatever the machine has. `.node-version`
+names the same version for a version manager and for CI. To move to another version,
+change both and run `pnpm install`; no bot does it. A script started with plain `node`
+runs on the machine's own version, so start it through pnpm.
 
 Keep `@types/node` on the runtime's major version and at or below its minor, with a
-patch-only `~` range, so no declared API is missing from the runtime. `.node-version`
-may run ahead of the declaration minor: a Node security release ships before
-DefinitelyTyped publishes a matching minor, and the runtime should not wait for it. The
-runtime contract tests check this against `.node-version`, and keep the `devEngines`
-minimum on the declaration's major and minor. Dependabot leaves major and minor upgrades
-of `@types/node` for that deliberate change while continuing patch updates.
+patch-only `~` range, so no declared API is missing from the runtime. The runtime may
+run ahead: a Node security release ships before DefinitelyTyped publishes a matching
+minor. `tests/workflows.test.ts` checks all of this. Dependabot leaves major and minor
+upgrades of `@types/node` for that deliberate change while continuing patch updates.
 
 The install writes the Git hooks too, and nothing above has to ask for it: `lefthook`
 ships its own `postinstall`, which `pnpm-workspace.yaml` allowlists, so every non-CI

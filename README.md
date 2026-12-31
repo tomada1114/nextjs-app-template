@@ -25,12 +25,11 @@ This file is the tour.
 
 ## Quick start
 
-Use Node.js 24 (the version in `.node-version`) and Corepack. The first run needs no
-provider account, credential file, or network call to a model:
+You need pnpm or any recent Node.js; the set-up script gets the pinned versions of both.
+The first run needs no provider account, credential file, or network call to a model:
 
 ```sh
-corepack enable
-corepack pnpm@11.18.0 install --frozen-lockfile
+scripts/setup.sh
 LLM_ADAPTER=fake pnpm dev
 ```
 
