@@ -57,8 +57,8 @@ const LEFTHOOK_CONFIG = "lefthook.yml";
  * The environment variable that turns this check off deliberately.
  *
  * @remarks
- * Fail-closed is the house style here (`strictDepBuilds`, `devEngines`'
- * `onFail: error`), but a developer who genuinely cannot have a Git hook must
+ * Fail-closed is the house style here (`strictDepBuilds`,
+ * `verifyDepsBeforeRun: error`), but a developer who genuinely cannot have a Git hook must
  * not be left unable to install dependencies at all. This is the difference
  * between an absence somebody chose and typed out, and the silent one this
  * script exists to remove — so every failure message names it.

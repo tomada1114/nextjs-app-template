@@ -28,11 +28,11 @@ reads the real range). A PR proposing a version past it is **correct to fail**.
 
 **Fix:** hold the PR. Raising the `typescript` ceiling is a coordinated upgrade of both
 `typescript` and `typescript-eslint` at once — not a routine bump. For any other
-package, the only sanctioned way through is a `peerDependencyRules.allowedVersions`
-entry naming one `parent>child` edge, and adding one asserts the package really works
-against the version it did not declare — that is a reviewed dependency decision, not
-something a bot PR carries. Never relax `strictPeerDependencies` itself. Say so in the
-report and let a human decide.
+package, the only sanctioned way through is an `overrides` entry in
+`pnpm-workspace.yaml` naming one `parent>child:peer` edge, and adding one asserts the
+package really works against the version it did not declare — that is a reviewed
+dependency decision, not something a bot PR carries. Never relax
+`strictPeerDependencies` itself. Say so in the report and let a human decide.
 
 ## F2 — Lockfile out of step with the manifest
 
