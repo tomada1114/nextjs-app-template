@@ -53,7 +53,8 @@ treat the combined PR's CI run as the first real signal for these bumps.
 
 **Symptom:** install fails because a requested version cannot be resolved, and the
 version named in the error was published recently (see `pnpm-workspace.yaml`'s
-`minimumReleaseAge`).
+`minimumReleaseAge`). It cannot happen while that value is 0, as it is until the app's
+first release.
 
 **Cause:** the `minimumReleaseAge` cooldown in `pnpm-workspace.yaml`, mirrored by
 `.github/dependabot.yml`'s `cooldown`, so this normally cannot happen — except for

@@ -35,8 +35,8 @@ The fix is a manual substitute for what the lockfile does automatically elsewher
   recently it was published with `npm view next-devtools-mcp time --json` before
   adopting it — the release-age cooldown in the main skill exists for exactly this
   reason (a freshly published version installed unreviewed), and nothing enforces it
-  here, so apply it by eye: prefer a version that has been out for at least the
-  `minimumReleaseAge` window over the newest one.
+  here, so apply it by eye: prefer a version that has been out for at least seven days
+  over the newest one.
 - Verify the pinned version actually starts **from the repository root**, not from a
   temp directory or any other cwd: run it there and send it an `initialize` request over
   stdio (or otherwise confirm the MCP client connects to it) — a crash or a malformed

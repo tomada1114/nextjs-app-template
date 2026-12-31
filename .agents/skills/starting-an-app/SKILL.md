@@ -43,6 +43,8 @@ reintroduce a script, a profile, or a self-deleting block.
    as the repository exists, before its first PR merges. **Agent:** prepare the files
    and verification; settings writes remain the owner's step. For a private repository,
    settle the feature and replacement-gate decision below first.
+8. **Agent:** when the app is about to be released for the first time, restore the
+   dependency cooldown ("Before the first release" below).
 
 ## The GitHub settings
 
@@ -113,3 +115,22 @@ let them pick. Then:
 pnpm exec vitest run tests/placeholders.test.ts tests/ui-primitives.test.tsx
 pnpm build && pnpm test:smoke
 ```
+
+## Before the first release
+
+The template ships with the dependency cooldown off, so a fix published today can be
+installed while nobody uses the app yet. Turn it on in one PR before the first release:
+
+| File                     | Setting                                 | Now | Restore to |
+| ------------------------ | --------------------------------------- | --- | ---------- |
+| `pnpm-workspace.yaml`    | `minimumReleaseAge` (minutes)           | 0   | 10080      |
+| `.github/dependabot.yml` | `cooldown.default-days`, in both blocks | 0   | 7          |
+
+- In the same PR, rewrite what describes the cooldown as off: the comments beside both
+  settings, SECURITY.md's "Supply-chain posture", CONTRIBUTING.md's "Dependency
+  cooldown", the cooldown section of `managing-dependencies`, and F3 in
+  `merging-dependency-prs`' failure modes.
+- Run `pnpm install`. If it refuses a locked version younger than seven days, wait for
+  it to age, or ask the owner for the exact-version exception `managing-dependencies`
+  describes.
+- `tests/workflows.test.ts` fails when the two files state different windows.

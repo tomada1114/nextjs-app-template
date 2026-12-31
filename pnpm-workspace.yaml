@@ -12,31 +12,19 @@ pmOnFail: download
 # lockfile, instead of letting a gate pass against stale dependencies.
 verifyDepsBeforeRun: error
 
-# Supply-chain cooldown: refuse dependency versions published less than 7 days
-# (10080 minutes) ago, so a compromised or broken release has time to be found
-# before it can enter this project.
-minimumReleaseAge: 10080
-# Apply the cooldown to every version, including ones already in the lockfile.
+# Supply-chain cooldown: how many minutes a dependency version must have been
+# published before pnpm accepts it. Off (0) until an app's first release, by owner
+# decision: before then the wait blocks fixes more than it protects anyone. Written
+# out because leaving the key unset means pnpm's own one-day default, not "off".
+# The first release restores 10080 (7 days); see "Before the first release" in
+# .agents/skills/starting-an-app/SKILL.md.
+minimumReleaseAge: 0
+# With a cooldown on: apply it to every version, including ones already in the
+# lockfile.
 minimumReleaseAgeStrict: true
-# Fail closed when registry metadata has no publish time rather than assuming
-# the version is old enough.
+# With a cooldown on: fail closed when registry metadata has no publish time rather
+# than assuming the version is old enough.
 minimumReleaseAgeIgnoreMissingTime: false
-# Security-release exemption: next 16.4.2 carries the 2026-10-14 out-of-band
-# fixes (GHSA-673q-mjm6-r5xr, CVE-2026-96889) and is younger than the cooldown.
-# Pinned to that exact version; remove once it is older than 7 days.
-minimumReleaseAgeExclude:
-  - next@16.4.2
-  - eslint-config-next@16.4.2
-  - "@next/env@16.4.2"
-  - "@next/eslint-plugin-next@16.4.2"
-  - "@next/swc-darwin-arm64@16.4.2"
-  - "@next/swc-darwin-x64@16.4.2"
-  - "@next/swc-linux-arm64-gnu@16.4.2"
-  - "@next/swc-linux-arm64-musl@16.4.2"
-  - "@next/swc-linux-x64-gnu@16.4.2"
-  - "@next/swc-linux-x64-musl@16.4.2"
-  - "@next/swc-win32-arm64-msvc@16.4.2"
-  - "@next/swc-win32-x64-msvc@16.4.2"
 
 # Reject dependencies whose provenance / trusted-publisher level regressed
 # compared to a previously resolved version.
@@ -109,9 +97,10 @@ overrides:
   # GHSA-g3hv-75wg-m249: minimatch 10.x has no patched release; the fix is
   # 11.0.1. Reached by @eslint/config-array and @typescript-eslint/typescript-estree
   # (dev-time lint) through independent ^10 ranges, so the selector names the
-  # vulnerable range, not one edge. The floor is 11.0.10 for GHSA-3924-r96c-gp9w.
+  # vulnerable range, not one edge. The floor is 11.0.25 for GHSA-69rp-mmxg-f33g,
+  # GHSA-p9q2-3w37-w9wr and GHSA-x3pc-7mcg-p4r2.
   # Drop this once those packages' own ranges resolve to 11.x.
-  "minimatch@^10.0.0": ^11.0.10
+  "minimatch@^10.0.0": ^11.0.25
 
 # Peer-range exceptions, one graph edge each. strictPeerDependencies above
 # stays on: these three plugins arrive only as dependencies of

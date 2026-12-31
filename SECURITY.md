@@ -54,10 +54,11 @@ What this repository does today, and nothing more:
   pins the exact pnpm version, and every CI install runs
   `pnpm install --frozen-lockfile`, so CI never resolves a version the lockfile does not
   already name.
-- **A release-age cooldown.** `pnpm-workspace.yaml` refuses any dependency version
-  published less than 7 days ago, including versions already in the lockfile, and fails
-  closed when the registry reports no publish time. `.github/dependabot.yml` applies the
-  same 7-day cooldown to version-update pull requests.
+- **No release-age cooldown before the first release.** `minimumReleaseAge` in
+  `pnpm-workspace.yaml` and the `cooldown` entries in `.github/dependabot.yml` are 0, so
+  a version published today can be installed. The first release
+  [restores 7 days](.agents/skills/starting-an-app/SKILL.md#before-the-first-release) in
+  both files.
 - **An install policy.** The same `pnpm-workspace.yaml` refuses a dependency whose
   provenance regressed against an earlier version, refuses transitive dependencies
   fetched from git or tarball URLs, and runs no lifecycle script outside a reviewed
