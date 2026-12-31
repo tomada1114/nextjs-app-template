@@ -32,5 +32,21 @@ jobs:
           # allowed, so an unrecognised-but-permissive license does not block a
           # PR on a template nobody has configured yet.
           deny-licenses: AGPL-3.0, GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, SSPL-1.0
+          # The owner's one exception: the prebuilt libvips (LGPL-3.0-or-later)
+          # that Next.js loads through its optional dependency `sharp`. It is
+          # used unmodified, as a separate shared library, on a server. Review
+          # this if the application is ever shipped to users as a bundle, an
+          # installer or an image, or if libvips is modified.
+          allow-dependencies-licenses: >-
+            pkg:npm/%40img/sharp-libvips-darwin-arm64,
+            pkg:npm/%40img/sharp-libvips-darwin-x64,
+            pkg:npm/%40img/sharp-libvips-linux-arm,
+            pkg:npm/%40img/sharp-libvips-linux-arm64,
+            pkg:npm/%40img/sharp-libvips-linux-ppc64,
+            pkg:npm/%40img/sharp-libvips-linux-riscv64,
+            pkg:npm/%40img/sharp-libvips-linux-s390x,
+            pkg:npm/%40img/sharp-libvips-linux-x64,
+            pkg:npm/%40img/sharp-libvips-linuxmusl-arm64,
+            pkg:npm/%40img/sharp-libvips-linuxmusl-x64
           # No `comment-summary-in-pr`: it needs `pull-requests: write`, which a
           # fork PR's token does not have. The job log is the report.
