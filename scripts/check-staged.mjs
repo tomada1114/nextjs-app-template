@@ -184,7 +184,7 @@ export function checkStagedChange(change, cwd = repoRoot) {
   }
 
   // The rule body is shared with the agent-read rule and still covers .env*,
-  // secrets/**, and the personal .claude/settings.local.json. checkCommit is
+  // secrets/**, and each agent's personal permission file. checkCommit is
   // the entry point here because the two layers diverge on exactly one path: a
   // bare `.envrc`, which a direnv project tracks on purpose and which
   // therefore reaches the content scan below instead of being refused on its

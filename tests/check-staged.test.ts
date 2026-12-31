@@ -151,14 +151,14 @@ describe("checkStagedChange", () => {
     expect(checkStagedChange(change, dir)).toMatch(/must not be committed/);
   });
 
-  it("blocks staging the personal .claude/settings.local.json", () => {
-    const dir = makeRepo();
-    const change = {
-      status: "A",
-      path: stage(dir, ".claude/settings.local.json", "{}\n"),
-    };
-    expect(checkStagedChange(change, dir)).toMatch(/must not be committed/);
-  });
+  it.each([".claude/settings.local.json", ".codex/rules/local.rules"])(
+    "blocks staging the personal %s",
+    (file) => {
+      const dir = makeRepo();
+      const change = { status: "A", path: stage(dir, file, "{}\n") };
+      expect(checkStagedChange(change, dir)).toMatch(/must not be committed/);
+    },
+  );
 
   it("blocks a staged file that embeds a credential", () => {
     const dir = makeRepo();
