@@ -23,7 +23,6 @@ const fixtures = "tests/fixtures/**";
 // repository rather than with what they import, which is exactly the case
 // the short unit budget is not meant to cover.
 const automationTests = [
-  "tests/agent-tiers.test.ts",
   // The two LLM suites read committed fixtures from disk, and ai-port.test.ts
   // additionally reaches the provider under `LLM_RECORD=1` — a real network
   // call, which no 5 s budget should have to accommodate.
@@ -34,9 +33,9 @@ const automationTests = [
   "tests/apply-ruleset.test.ts",
   "tests/boundaries.test.ts",
   "tests/braces-patch.test.ts",
+  "tests/check-agents.test.ts",
   "tests/check-staged.test.ts",
   "tests/ci-sync.test.ts",
-  "tests/ci-watch.test.ts",
   "tests/clean.test.ts",
   "tests/git-env.test.ts",
   "tests/labels.test.ts",
@@ -49,7 +48,6 @@ const automationTests = [
   "tests/ruleset-contexts.test.ts",
   "tests/server-env.test.ts",
   "tests/skills-frontmatter.test.ts",
-  "tests/sync-agents.test.ts",
   "tests/sync-labels.test.ts",
   "tests/tooling-ignores.test.ts",
   "tests/verify-hooks.test.ts",

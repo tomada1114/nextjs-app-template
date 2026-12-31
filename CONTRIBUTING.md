@@ -2,15 +2,15 @@
 
 ## Setup
 
-Use Node.js 24 and pnpm 11 through Corepack. `pnpm check:source` also needs a `python3`
-on `PATH`, for the shipping-issues skill's script tests (`pnpm test:skills`):
+Install the Node.js version in `.node-version`, then:
 
 ```sh
-node --version
-corepack enable
-corepack pnpm@11.18.0 install --frozen-lockfile
+scripts/setup.sh
 pnpm check:quick
 ```
+
+The script gets the pnpm version `package.json` pins and installs from the lockfile. A
+cloud environment runs the same script.
 
 Use the Node 24 version in `.node-version`; the running version must satisfy
 `package.json`'s `devEngines.runtime.version`, which excludes other major versions —
@@ -59,11 +59,14 @@ that order.
 
 ## Dependency cooldown
 
-The seven-day dependency cooldown in `pnpm-workspace.yaml` is fail-closed. If an urgent
-security fix is younger than seven days, a maintainer may add the exact package and
-version to `minimumReleaseAgeExclude` in the same reviewed PR as the lockfile update.
-Record the advisory and why waiting is riskier, remove the exception after the version
-ages out, and never use a broad package-only or wildcard exclusion.
+The dependency cooldown in `pnpm-workspace.yaml` is off until the app's first release,
+which restores seven days
+([the procedure](.agents/skills/starting-an-app/SKILL.md#before-the-first-release)).
+From then on it is fail-closed. If an urgent security fix is younger than seven days, a
+maintainer may add the exact package and version to `minimumReleaseAgeExclude` in the
+same reviewed PR as the lockfile update. Record the advisory and why waiting is riskier,
+remove the exception after the version ages out, and never use a broad package-only or
+wildcard exclusion.
 
 ## Pull requests
 

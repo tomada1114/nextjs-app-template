@@ -23,7 +23,7 @@ import { readText, repoRoot, walk } from "./repo-tree";
 // that starts referring to the AI layer without joining one of those two lists
 // fails this suite, which is the moment the layer stops being removable.
 
-/** Where a skill is authored; `.claude/skills/` mirrors it. */
+/** Where a skill is authored; `.claude/skills/` holds one symlink to each. */
 const AUTHORED_SKILLS_ROOT = ".agents/skills/";
 
 /**
@@ -39,10 +39,8 @@ const AUTHORED_SKILLS_ROOT = ".agents/skills/";
  * behind a port that is no longer there.
  *
  * The `integrating-llm` skill is deleted rather than edited, because the whole
- * of its subject is the layer that is going away. Both its authored copy and
- * its generated `.claude/skills/` mirror are named: the mirror is a real
- * committed file, and `pnpm agents:sync` will not remove a skill the source
- * tree no longer has unless the source is deleted first.
+ * of its subject is the layer that is going away. Its `.claude/skills/` link is
+ * named too: left behind, it dangles, and `pnpm agents:check` reports it.
  */
 const REMOVED_SKILL_ROOTS = [
   ".agents/skills/integrating-llm",
@@ -51,7 +49,7 @@ const REMOVED_SKILL_ROOTS = [
 
 const REMOVED_PATHS = [
   ...REMOVED_SKILL_ROOTS,
-  ...withMirror([".agents/skills/starting-an-app/references/removing-ai.md"]),
+  ".agents/skills/starting-an-app/references/removing-ai.md",
   "src/ai",
   "src/app/api",
   "src/server/composition.ts",
@@ -133,7 +131,7 @@ const AI_LAYER_SYMBOLS = [
  * Only a whole removed skill contributes its name: deleting an individual reference
  * under a surviving skill must not classify that skill itself as removed.
  * `REMOVED_PATHS` includes those same roots alongside individual removed files.
- * Only the authored half supplies the name; the mirror names the same skill.
+ * Only the authored half supplies the name; the link names the same skill.
  */
 const REMOVED_SKILL_NAMES = [
   ...new Set(
@@ -182,15 +180,15 @@ const EDITED_CODE_FILES = [
  * describe the layer to a reader.
  *
  * @remarks
- * AGENTS.md's Architecture section, the README's description of the one route,
- * the `starting-an-app` skill, which carries the removal procedure and so
- * names the removal set in prose, `building-app-routes`, which teaches the
+ * AGENTS.md's Architecture section, `docs/architecture.md` and its row in the
+ * index, the README's description of the one route, the `starting-an-app`
+ * skill, which carries the removal procedure and so names the removal set in
+ * prose, `building-app-routes`, which teaches the
  * Route Handler pattern through the one endpoint this template ships,
  * `localizing-ui`, which owns the one mapping from a UI locale to the port's
  * `outputLanguage`, `managing-dependencies`, which points a vendor-SDK bump at
  * the recorded fixtures that verify it offline, and `writing-typescript`,
- * `designing-errors`,
- * `writing-tests` and `type-testing`, which illustrate rules that outlive the
+ * `designing-errors` and `writing-tests`, which illustrate rules that outlive the
  * layer with worked examples drawn from it — the port contract suite and the
  * handler test as the seams a test is written through, and the port's generic
  * request/response types as what a compile-time assertion is worth making
@@ -198,11 +196,6 @@ const EDITED_CODE_FILES = [
  * skill teaches a rule through the port or the handler, that growth is
  * expected rather than a signal, and each entry is here so the removal edits
  * it instead of leaving a dangling instruction behind.
- *
- * Only the authored `.agents/` path is listed. `withMirror` derives each
- * skill's `.claude/skills/` copy, which is a real committed file but is never
- * hand-edited: the removal edits the `.agents/` source and runs
- * `pnpm agents:sync`.
  */
 const EDITED_DOCUMENT_FILES = [
   ".agents/skills/building-app-routes/SKILL.md",
@@ -215,36 +208,17 @@ const EDITED_DOCUMENT_FILES = [
   ".agents/skills/starting-an-app/SKILL.md",
   ".agents/skills/starting-an-app/references/locales.md",
   ".agents/skills/starting-an-app/references/rename.md",
-  ".agents/skills/type-testing/SKILL.md",
   ".agents/skills/writing-tests/SKILL.md",
+  ".agents/skills/writing-tests/references/type-tests.md",
   ".agents/skills/writing-typescript/SKILL.md",
   "AGENTS.md",
   "README.md",
+  "docs/README.md",
+  "docs/architecture.md",
 ];
 
-/**
- * `paths`, plus the generated `.claude/skills/` copy of every authored skill
- * among them.
- *
- * @remarks
- * A literal string replacement, deliberately: reading the tree, or importing
- * the mapping from `scripts/sync-agents.mjs`, would make the expected value
- * agree with the thing it is asserting against instead of with what an author
- * wrote down.
- */
-function withMirror(paths: readonly string[]): string[] {
-  return paths.flatMap((relative) =>
-    relative.startsWith(AUTHORED_SKILLS_ROOT)
-      ? [relative, relative.replace(AUTHORED_SKILLS_ROOT, ".claude/skills/")]
-      : [relative],
-  );
-}
-
 /** Both halves as the one exhaustive expected value the assertions compare. */
-const EDITED_FILES = [
-  ...EDITED_CODE_FILES,
-  ...withMirror(EDITED_DOCUMENT_FILES),
-].sort();
+const EDITED_FILES = [...EDITED_CODE_FILES, ...EDITED_DOCUMENT_FILES].sort();
 
 /** Whether `relative` is one of the removed paths, or lives under one. */
 function isRemoved(relative: string): boolean {

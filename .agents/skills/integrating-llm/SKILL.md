@@ -21,8 +21,8 @@ adapter are chosen at runtime, and how a provider exchange is recorded and repla
 an adapter produces it); the Route Handler that calls the port, the HTTP status it
 answers with, and the access-key rule in front of it (`building-app-routes`); the
 mapping from a UI locale to `outputLanguage` (`localizing-ui`); the removal checklist
-for the layer as a whole (`starting-an-app`); how a test case is written
-(`writing-tests`) and which project it joins (`placing-tests`).
+for the layer as a whole (`starting-an-app`); how a test is written and which project it
+joins (`writing-tests`).
 
 Model ids and pricing are deliberately not written down here — they go stale faster than
 a skill is reread. The one id the code carries is `DEFAULT_MODEL` in

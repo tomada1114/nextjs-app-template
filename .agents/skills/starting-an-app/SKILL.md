@@ -14,11 +14,11 @@ description: >
 
 **Owns:** turning this repository into a new application — the rename, what the new app
 keeps, removing the AI layer whole, the locale decision, and when the design direction
-gets settled. **Does not own:** how a skill is authored or mirrored
-(`authoring-skills`); the README's own prose (`updating-docs`); what a gate file may
-contain (`changing-gates`); working inside the App Router tree (`building-app-routes`);
-the port, its adapters, and swapping one provider for another (`integrating-llm`); what
-a settled direction contains and how the tokens are edited (`designing-ui`).
+gets settled. **Does not own:** how a skill is authored or linked (`authoring-skills`);
+the README's own prose (`updating-docs`); what a gate file may contain
+(`changing-gates`); working inside the App Router tree (`building-app-routes`); the
+port, its adapters, and swapping one provider for another (`integrating-llm`); what a
+settled direction contains and how the tokens are edited (`designing-ui`).
 
 There is deliberately no bootstrap script. The one this repository used to ship was
 profile-driven machinery that rewrote the tree and then deleted itself, so the only
@@ -30,8 +30,8 @@ reintroduce a script, a profile, or a self-deleting block.
 
 1. **Agent:** rename using the identity inventory, before writing anything against the
    template's identity.
-2. **Human:** settle purpose, users, core actions and non-goals. **Agent:** fill
-   AGENTS.md's Product section and remove its settled marker and inventory row.
+2. **Human:** settle purpose, users, core actions and non-goals. **Agent:** fill the
+   product document and remove its settled marker and inventory row.
 3. **Human:** decide whether the app keeps the AI layer. **Agent:** keep it or follow
    the whole-layer removal procedure before app-specific server modules grow around it.
 4. **Human:** choose the locales. **Agent:** follow the locale checklist and its checks.
@@ -43,17 +43,16 @@ reintroduce a script, a profile, or a self-deleting block.
    as the repository exists, before its first PR merges. **Agent:** prepare the files
    and verification; settings writes remain the owner's step. For a private repository,
    settle the feature and replacement-gate decision below first.
+8. **Agent:** when the app is about to be released for the first time, restore the
+   dependency cooldown ("Before the first release" below).
 
 ## The GitHub settings
 
 "Use this template" copies the tree and none of the repository's settings, so the new
 repository starts with no branch protection, no private vulnerability reporting and no
 Dependabot alerts. As soon as it exists — before its first pull request merges — work
-through AGENTS.md's "GitHub settings a new repository must enable", which holds the list
-and the reasons. Each item is a remote write the owner signs off on, and most are
-switches only the owner can flip. When the new app renames or drops a CI job, edit
-`.github/rulesets/main.json` in the same change and run `pnpm repo:ruleset` again;
-`tests/ruleset-contexts.test.ts` fails while the two disagree.
+through [the list](references/github-settings.md). Each item is a remote write the owner
+signs off on, and most are switches only the owner can flip.
 
 For a private app, follow
 [the private-repository procedure](references/private-repository.md) to check
@@ -67,9 +66,12 @@ the product and design rows for their later steps.
 
 ## The product
 
-Fill AGENTS.md's Product section immediately after the rename. Remove its marker row
-from `EXPECTED_INVENTORY` and rerun `tests/placeholders.test.ts`; keep the marker in
-`PLACEHOLDERS` so it cannot return unnoticed. Non-goals change only by human decision.
+Fill the product document immediately after the rename (AGENTS.md's "Where to write
+what" says where it is), and rewrite the architecture document as the app stops being
+the template's demo. AGENTS.md itself needs no edit: it holds what is true of every app
+on this stack. Remove the product marker's row from `EXPECTED_INVENTORY` and rerun
+`tests/placeholders.test.ts`; keep the marker in `PLACEHOLDERS` so it cannot return
+unnoticed. Non-goals change only by human decision.
 
 ## What the new app keeps
 
@@ -89,20 +91,17 @@ add another, and run the checks it names.
 
 ## Settling the design direction
 
-The template ships shadcn/ui's stock `neutral` tokens and an unsettled lock in
-`designing-ui`, both carrying the design-direction marker that `PLACEHOLDERS` in
+The template ships shadcn/ui's stock `neutral` tokens and an unsettled design document,
+both carrying the design-direction marker that `PLACEHOLDERS` in
 `tests/placeholders.test.ts` lists — so the same inventory run as the rename reports it,
-one row for `src/app/globals.css` and one per copy of `designing-ui`'s `SKILL.md`.
+one row for `src/app/globals.css` and one for the document.
 
 Settle it before the first real screen, and research it rather than choosing by taste:
-the user-level `refero-design` skill is the method when it is installed; without it,
-`designing-ui` points at its `references/design-lock.md`, whose research procedure needs
-no other skill. The choice is the human's either way — present the options and let them
-pick. Then:
+`designing-ui` has the procedure. The choice is the human's — present the options and
+let them pick. Then:
 
-- Fill `designing-ui`'s lock and ledger in the shape that section gives, and replace the
-  marker sentence and the paragraph under it with the settled direction. Edit the
-  `.agents/` copy and run `pnpm agents:sync`.
+- Fill the document's lock and ledger, and replace the marker and the paragraphs under
+  it with the settled direction.
 - Replace the stock values in `src/app/globals.css`, keeping the `:root` +
   `@theme inline` shape, and replace its marker comment with one naming the direction.
   Fonts load through `next/font` in the layout that owns `<html>`; `pnpm build` then
@@ -116,3 +115,22 @@ pick. Then:
 pnpm exec vitest run tests/placeholders.test.ts tests/ui-primitives.test.tsx
 pnpm build && pnpm test:smoke
 ```
+
+## Before the first release
+
+The template ships with the dependency cooldown off, so a fix published today can be
+installed while nobody uses the app yet. Turn it on in one PR before the first release:
+
+| File                     | Setting                                 | Now | Restore to |
+| ------------------------ | --------------------------------------- | --- | ---------- |
+| `pnpm-workspace.yaml`    | `minimumReleaseAge` (minutes)           | 0   | 10080      |
+| `.github/dependabot.yml` | `cooldown.default-days`, in both blocks | 0   | 7          |
+
+- In the same PR, rewrite what describes the cooldown as off: the comments beside both
+  settings, SECURITY.md's "Supply-chain posture", CONTRIBUTING.md's "Dependency
+  cooldown", the cooldown section of `managing-dependencies`, and F3 in
+  `merging-dependency-prs`' failure modes.
+- Run `pnpm install`. If it refuses a locked version younger than seven days, wait for
+  it to age, or ask the owner for the exact-version exception `managing-dependencies`
+  describes.
+- `tests/workflows.test.ts` fails when the two files state different windows.

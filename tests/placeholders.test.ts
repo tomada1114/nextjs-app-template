@@ -64,13 +64,13 @@ import { readText, repoRoot, walk } from "./repo-tree";
  *
  * The last two entries are decisions the template leaves open on purpose:
  * the design direction and the product. `src/app/globals.css` ships stock
- * shadcn/ui tokens and `designing-ui` an empty lock, both carrying this
+ * shadcn/ui tokens and `docs/design.md` an empty lock, both carrying this
  * marker, so a project that renamed everything still reports that its screens
  * are being built against a direction nobody chose. It is listed here rather
  * than in a suite of its own because this inventory is already the checklist
  * a new app works through, and a second list is one a new app never runs.
- * AGENTS.md's Product section carries the product marker until the new app
- * describes its purpose, core actions and non-goals, immediately after renaming.
+ * `docs/product.md` carries the product marker until the new app describes its
+ * purpose, core actions and non-goals, immediately after renaming.
  */
 const PLACEHOLDERS = [
   "my-package",
@@ -106,22 +106,21 @@ const PLACEHOLDERS = [
  * `SECURITY.md`'s — have to resolve *while this repository is the template*,
  * and a fork replaces them like any other row.
  *
- * The product and design-direction rows sit outside that count: AGENTS.md
- * carries the product marker; the stylesheet and both
- * copies of `designing-ui` carry the marker until a new app settles its
- * direction, which `starting-an-app` sequences after the rename.
+ * The product and design-direction rows sit outside that count:
+ * `docs/product.md` carries the product marker; the stylesheet and
+ * `docs/design.md` carry the other until a new app settles its direction,
+ * which `starting-an-app` sequences after the rename.
  */
 const EXPECTED_INVENTORY = [
-  ".agents/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
-  ".claude/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
   ".github/ISSUE_TEMPLATE/config.yml: tomada1114/nextjs-app-template",
-  "AGENTS.md: PRODUCT: UNDESCRIBED",
   "LICENSE: Your Name",
   "README.md: A short description.",
   "README.md: Your Name",
   "README.md: my-package",
   "README.md: tomada1114/nextjs-app-template",
   "SECURITY.md: tomada1114/nextjs-app-template",
+  "docs/design.md: DESIGN DIRECTION: UNSETTLED",
+  "docs/product.md: PRODUCT: UNDESCRIBED",
   "messages/en.json: An App Router skeleton.",
   "messages/en.json: Next.js App Template",
   "messages/ja.json: App Router のひな形です。",
@@ -167,7 +166,7 @@ describe("the template's own identity strings", () => {
     "scripts/check-staged.mjs",
     ".github/workflows/ci.yml",
     ".agents/skills/changing-gates/SKILL.md",
-    ".claude/skills/changing-gates/SKILL.md",
+    "docs/product.md",
   ])("are looked for in %s", (relative) => {
     expect(scanned).toContain(relative);
   });

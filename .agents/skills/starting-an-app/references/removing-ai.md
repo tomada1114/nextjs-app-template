@@ -14,8 +14,8 @@ procedure:
 
 - **`REMOVED_PATHS`** — deleted outright. `src/server/composition.ts` is on it because
   wiring a port is the whole of what that file does, `src/app/api` because the one route
-  there is the layer's only caller, and the `integrating-llm` skill with its
-  `.claude/skills/` mirror because the subject it documents is what leaves.
+  there is the layer's only caller, and the `integrating-llm` skill with its symlink
+  under `.claude/skills/` because the subject it documents is what leaves.
 - **`AI_LAYER_TOKENS`** — `OPENROUTER_API_KEY`, the vendor name a file can carry without
   naming a path. **`AI_LAYER_SYMBOLS`** is the other half: the names this repository
   gives the layer's own surface — `LLM_MODEL` and `LLM_ADAPTER` among them — which a
@@ -47,8 +47,10 @@ Delete the paths, then work through both edited lists:
 - `vitest.config.ts` loses the deleted suites from `automationTests` and the removed
   zone from its coverage glob. Narrowing a glob over a directory that no longer exists
   is not lowering a floor; no threshold number moves, and none may.
-- `README.md` and AGENTS.md lose the route and the port from their prose — AGENTS.md's
-  Architecture tree, its three seams, and the contract statement all name them.
+- `README.md` and the architecture document lose the route and the port from their
+  prose: the seams, the contracts and the rate-limiting section. AGENTS.md loses the
+  `ai` line of its Architecture tree, `ai` in the import order, and the skill's table
+  row.
 - `tests/server-env.test.ts` loses the cases for the removed variables and the
   composition-root boot, and `tests/server-smoke.test.ts` its `LLM_ADAPTER=fake` pin
   along with the `POST /api/ask` cases.
@@ -77,8 +79,7 @@ Delete the paths, then work through both edited lists:
   same edit.
 - `starting-an-app` loses its "Removing the AI layer" section and this reference is
   deleted through `REMOVED_PATHS`: a procedure for deleting something already gone is
-  stale prose. Edit the `.agents/` copy and run `pnpm agents:sync`; never hand-edit the
-  mirror.
+  stale prose. `pnpm agents:check` then names every link left pointing at it.
 
 Delete `tests/ai-layer-removal.test.ts` last: it is the checklist while you work, and
 the first dangling reference the moment the paths are gone. The proof that nothing

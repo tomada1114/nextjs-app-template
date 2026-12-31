@@ -93,7 +93,7 @@ the vendor, as `openrouter/` is, so each suite's exact listing sees only its own
   schema and a matching line in the example. `tests/server-env.test.ts` asserts the
   correspondence.
 - `vitest.config.ts` — a suite that reads fixtures from disk joins `automationTests`, as
-  the existing LLM suites do. **REQUIRED:** `placing-tests`.
+  the existing LLM suites do. **REQUIRED:** `writing-tests`.
 - `src/server/composition.ts` — the vendor choice. It is a code edit, not a new runtime
   switch: `LLM_ADAPTER` accepts `fake` and nothing else, so the composition root keeps
   answering "which vendor does this application call".

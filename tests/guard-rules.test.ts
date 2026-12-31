@@ -68,9 +68,19 @@ describe("paths: checkRead", () => {
     expect(checkRead(path)).toMatch(/settings\.local\.json/);
   });
 
-  it("allows the shared, committed .claude/settings.json", () => {
-    expect(checkRead(".claude/settings.json")).toBeNull();
-  });
+  it.each([".codex/rules/local.rules", "/Users/dev/repo/.codex/rules/local.rules"])(
+    "blocks Codex's personal rules at %s",
+    (path) => {
+      expect(checkRead(path)).toMatch(/\.codex\/rules\/local\.rules/);
+    },
+  );
+
+  it.each([".claude/settings.json", ".codex/config.toml"])(
+    "allows the shared, committed %s",
+    (path) => {
+      expect(checkRead(path)).toBeNull();
+    },
+  );
 
   it("allows a skill file under .claude/skills/", () => {
     expect(checkRead(".claude/skills/writing-tests/SKILL.md")).toBeNull();

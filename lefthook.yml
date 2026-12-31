@@ -8,11 +8,9 @@
 #
 # This is the one enforcement layer that fires for every author — a human, an
 # agent, or any other tool — because it runs on `git commit` itself rather
-# than inside a particular editor or CLI. There is no separate AI-specific
-# hook layer: an agent's dangerous commands are covered by its own permission
-# model (see AGENTS.md's "Enforcement layers"), and the everyday discipline of
-# keeping the tree formatted and typechecked belongs here instead, where it
-# also catches a human or a differently-tooled agent.
+# than inside a particular editor or CLI. There is no separate layer for one
+# agent: a rule only Claude Code or only Codex enforced would not hold for the
+# other (see AGENTS.md's "Enforcement layers").
 #
 # "Every author" holds because installing this is not a step anyone has to
 # remember: lefthook's own `postinstall` — allowlisted in
@@ -33,10 +31,10 @@ pre-commit:
   # `git commit` at a rebase stop, carries a conflict resolution no hook has
   # seen, so `check:staged` and `agents:check` run in those states too: the
   # first is the only layer that refuses a secret (no CI job re-runs it over a
-  # pull request), and a resolved conflict between `.agents/skills/` and
-  # `.claude/skills/` is exactly where the mirror drifts. Only the style and
-  # speed jobs — `format`, `eslint`, `typecheck`, `test:related` — skip a merge
-  # or rebase, because CI re-runs each of them over the whole tree.
+  # pull request), and a resolved conflict in the agent instructions is where a
+  # skill link or a cross-reference breaks unseen. Only the style and speed
+  # jobs — `format`, `eslint`, `typecheck`, `test:related` — skip a merge or
+  # rebase, because CI re-runs each of them over the whole tree.
   # `git rebase --continue` commits a resolution without running pre-commit at
   # all (see AGENTS.md's "Enforcement layers").
   # tests/lefthook-merge-guard.test.ts pins this shape.
@@ -106,11 +104,10 @@ pre-commit:
           - name: check:staged
             run: pnpm run check:staged
 
-          # `.claude/skills/` is a generated copy of `.agents/skills/`, and a
-          # commit that changes either side without the other leaves Claude
-          # Code and Codex CLI reading different instructions. The glob keeps
-          # this off every commit that touches neither tree; the same check
-          # runs from `pnpm test` for everyone else.
+          # Codex and Claude Code have to read the same instructions, so a
+          # skill without its link, a dead cross-reference or a rule only one
+          # of them loads is refused here. The glob keeps this off a commit
+          # that touches none of those files; CI runs it on every pull request.
           - name: agents:check
-            glob: "{.agents/skills/**,.claude/skills/**}"
+            glob: "{.agents/**,.claude/**,.codex/config.toml,.mcp.json,docs/**,AGENTS.md,CLAUDE.md}"
             run: pnpm run agents:check

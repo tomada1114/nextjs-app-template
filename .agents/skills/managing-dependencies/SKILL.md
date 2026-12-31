@@ -99,9 +99,12 @@ family raised to match — or held, never landed half-way.
 
 ## The release-age cooldown
 
-`pnpm-workspace.yaml` sets a `minimumReleaseAge` cooldown: a version published too
-recently will not resolve, for any install. Treat this as behavior to design around, not
-an obstacle to route past.
+`minimumReleaseAge` in `pnpm-workspace.yaml` is a cooldown in minutes: a version
+published more recently will not resolve, for any install. It is 0 (off) until the app's
+first release, and `starting-an-app` ("Before the first release") restores it. While it
+is 0, nothing below applies except checking how long a target version has been out.
+
+Once it is on, treat it as behavior to design around, not an obstacle to route past:
 
 - A `^`/`~` range silently resolves to an older, already-cooled version instead of the
   newest matching one — this is expected, not a bug.
@@ -131,9 +134,9 @@ the protections rather than quieting the failure.
 
 ## The one dependency outside pnpm
 
-Follow [the MCP server procedure](references/mcp-servers.md) for the manually pinned
-`.mcp.json` server: it is outside pnpm's lockfile and bot updates. Adding a server still
-needs the dependency sign-off above.
+Follow [the MCP server procedure](references/mcp-servers.md) for the server pinned by
+hand in `.mcp.json` and `.codex/config.toml`: it is outside pnpm's lockfile and bot
+updates. Adding a server still needs the dependency sign-off above.
 
 ## TypeScript version ceiling
 

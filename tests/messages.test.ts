@@ -287,7 +287,7 @@ const referenceKeys = dottedKeys(catalogs.get("en")).sort();
  * through, can.
  * `as const satisfies` rather than an annotation of `readonly MessageKey[]`,
  * which would discard the literal tuple type and let a new key land with no
- * entry here — the same reasoning `type-testing` names for a literal list
+ * entry here — the same reasoning `writing-tests` names for a literal list
  * that has to stay in step with a union.
  */
 const MESSAGE_KEYS = [

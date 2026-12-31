@@ -1,154 +1,128 @@
 ---
 name: authoring-skills
 description: >
-  Covers how a skill in this repository is authored under .agents/skills/, mirrored into
-  .claude/skills/ by scripts/sync-agents.mjs, and validated so a malformed SKILL.md does
-  not silently fail to load. Use when adding, editing, or reviewing a SKILL.md, running
-  pnpm agents:sync or pnpm agents:check, deciding whether new material belongs in
-  AGENTS.md or a new skill, or investigating why a skill never fires in Claude Code.
+  Covers how a skill in this repository is authored under .agents/skills/, linked from
+  .claude/skills/ by one symlink, and checked so that a malformed SKILL.md does not
+  silently fail to load. Use when adding, renaming, editing or removing a SKILL.md, when
+  pnpm agents:check or tests/skills-frontmatter.test.ts fails, when deciding whether new
+  material belongs in AGENTS.md, a document or a skill, or when a skill never fires in
+  Codex or Claude Code.
 ---
 
 # Authoring Skills
 
-**Owns:** how a skill in this repository is authored, mirrored, and kept from silently
-failing to load. **Does not own:** the general `scripts/**` import and typing contract
-(`writing-repo-scripts`); the content of any individual skill.
+**Owns:** how a skill in this repository is written, linked, and kept from silently
+failing to load. **Does not own:** the content of any single skill; the contract for a
+script (`writing-repo-scripts`); which document a fact belongs in (`updating-docs`).
 
-## The single source of truth
+## One authored tree, one symlink per skill
 
-- Author every skill once, under `.agents/skills/<name>/`. `scripts/sync-agents.mjs`
-  mirrors that tree into `.claude/skills/`, the only path Claude Code reads.
-- Both copies are real, committed files. A symlink would work from this checkout but not
-  from a fresh clone on every platform.
-- Loop: edit the `.agents/` copy, run `pnpm agents:sync`, commit both sides. Never
-  hand-edit anything under `.claude/skills/` — the next sync overwrites it silently, and
-  a hand edit there drifts from the source it should mirror.
-- Drift between the two trees fails `pnpm agents:check`, `tests/sync-agents.test.ts`,
-  and lefthook's pre-commit hook — all three compare the trees byte for byte, not just
-  spot-check `name`.
+- Author every skill once, under `.agents/skills/<name>/`. Codex reads that directory
+  itself ([Codex skills](https://learn.chatgpt.com/docs/build-skills), checked
+  2026-12-30).
+- Claude Code reads `.claude/skills/`, and follows an entry that is a symlink to a
+  skill's directory ([Claude Code skills](https://code.claude.com/docs/en/skills),
+  checked 2026-12-30). So each skill has one relative symlink there and nothing else:
+
+  ```bash
+  ln -s ../../.agents/skills/<name> .claude/skills/<name>
+  ```
+
+- Edit the file under `.agents/skills/`. Some editing tools refuse to write through a
+  symlink, and a tool that replaces the link with a file has split the skill in two.
+- Adding, renaming or removing a skill therefore touches three places in one commit: the
+  directory, its symlink, and its row in AGENTS.md's Skills table.
+
+Enforced by: `pnpm agents:check` (`scripts/check-agents.mjs`) for the links, and
+`tests/skills-frontmatter.test.ts` for the table.
+
+On Windows, Git writes a symlink as a small text file unless `core.symlinks` is on; the
+check reports that as "a regular file".
 
 ## Layout
 
-- Exactly one directory level under `.agents/skills/`: `.agents/skills/<name>/SKILL.md`
-  plus optional reference, script, or asset subdirectories beneath that same skill
-  directory. No category subfolders — `tsconfig.json`'s exclude glob and the mirror both
-  assume one path segment between the skills root and the skill's own files.
-- No file below a skill root may itself be named `SKILL.md`. A nested one registers as a
-  second, nameless skill in both hosts. Name reference files for their content instead
-  (`failure-modes.md`, not another `SKILL.md`).
-- No symlinks at either root or anywhere under either tree; the CLI also refuses a
-  linked `.agents/` or `.claude/` parent, so it cannot overwrite another checkout's
-  skills. Enforced by: `scripts/sync-agents.mjs`.
+- Exactly one directory level: `.agents/skills/<name>/SKILL.md`, plus optional
+  `references/`, `scripts/` or `assets/` beside it. No category folders.
+- No other file below a skill is named `SKILL.md`; an agent would register it as a
+  second skill. Name a reference file for its content.
+
+## The name carries weight
+
+`name` is the directory name: a verb in `-ing` form and its object, in kebab case. Make
+it say the task on its own. Codex lists skills by name and location only and shows the
+description later (since codex-cli 0.176.0; Codex skills page above), so the name and
+the row in AGENTS.md's table are what it chooses by. Two skills an agent could confuse
+by name are one skill.
 
 ## Frontmatter
 
-Exactly two keys, `name` and `description`. Do not add any third key — no `paths`, no
-`globs`, no host-specific extension. Claude Code's own `paths` field would gate
-auto-invocation on a glob; the repository keeps `description` as each skill's one
-trigger surface so every skill fires on the same terms. A key outside
-`name`/`description` also fails `tests/skills-frontmatter.test.ts`'s two-key check.
+Exactly two keys, `name` and `description`; no `paths`, no `globs`, no key only one
+agent reads. A trigger that works in one agent alone makes the other one miss the skill.
 
-- `name` is byte-identical to the directory name.
-- English only, per AGENTS.md's Conventions. Enforced by:
-  `tests/skills-frontmatter.test.ts`.
-- The description is a retrieval string describing the situation that should load the
-  skill (file globs, command names, error strings, decisions), never a summary of the
-  skill's internal workflow. Both hosts select a skill on the description's _meaning_,
-  so a trigger keyword mirrored into another language buys nothing.
-- The description is length-capped. Enforced by: `tests/skills-frontmatter.test.ts`,
-  which owns the limit.
+- The description says which situation should load the skill: file paths, commands,
+  error strings, decisions. It does not summarize the procedure.
+- English only, and capped in length.
 
-`tests/skills-frontmatter.test.ts` enforces the two-key shape, the `name` match, the
-length cap, the English-only and ASCII description rules, and the body-line budget. It
-is the one check that would otherwise have no gate at all — see "Why this needs its own
-test" below.
+Enforced by: `tests/skills-frontmatter.test.ts`, which owns the numbers.
+
+## A skill stands alone
+
+A skill is copied to other repositories as it is, so its text has to hold there.
+
+- It holds how one kind of work is done, not what this application decided. A fact about
+  this application goes in its documents; say what kind of document, and let AGENTS.md's
+  "Where to write what" table say where. A path under the documents directory in a skill
+  fails the check.
+- It names only skills that exist in this repository, and nothing in a home directory.
+  Someone else's clone and a cloud environment have neither your personal skills nor
+  your plugins. If a step needs one, write the step down here.
+- It says what to do, not which agent feature to use: "run it in the background and wait
+  for the report", not the name of one agent's tool or parameter.
+- It chooses no model and no effort level for the reader.
+
+Enforced by: `pnpm agents:check`.
 
 ## When a new skill is warranted
 
-Add a skill only for work that recurs and needs a workflow, local references, or policy
-loaded on demand — not for a fact stated once. Extend an existing skill instead of
-creating a near-duplicate when the new material is a variant of what that skill already
-covers.
+Add a skill for work that recurs and needs a procedure, not for a fact stated once.
+Extend an existing skill when the material is a variant of what it covers.
 
-A platform area such as logging, authentication or LLM calls gets a project skill once
-this repository has made its own decisions there. On a surface someone else documents
-(Next.js, React, Tailwind, shadcn/ui, next-intl, Vitest, pnpm, GitHub Actions), a skill
-holds only this repository's decisions, their reasons, the mechanics that are ours
-(paths, scripts, error codes), and the traps met here. It holds nothing a vendor already
-documents: general platform knowledge stays with official documentation and the vendor's
-own skills, which the project skill links instead of restating.
+On a surface someone else documents (Next.js, React, Tailwind, shadcn/ui, next-intl,
+Vitest, pnpm, GitHub Actions), a skill holds only the choices made here, their reasons,
+and the traps met here. General knowledge stays in the official documentation, linked.
 
-**External claims.** A version, availability, default, limit, or policy claim about an
-external tool carries `(<URL>, checked YYYY-MM-DD)`, and the author opened that page on
-that date. A link that only explains a concept needs no date. An observed fact says so:
-"observed with `<command>`, YYYY-MM-DD". A claim that is neither is dropped.
+**External claims.** A version, a default, a limit or a policy of an external tool
+carries `(<URL>, checked YYYY-MM-DD)`, and the author opened that page on that date. An
+observed fact says so: "observed with `<command>`, YYYY-MM-DD". Drop a claim that is
+neither.
 
-One home per rule: a rule stated in both AGENTS.md and a skill costs context twice and
-the two copies drift apart. The one exception is a prohibition an agent needs even while
-its own declared task is something else entirely (for example, never weaken a gate to
-make a run pass) — that stays in AGENTS.md, where every agent reads it regardless of
-task, and a task-specific skill holds only the reasoning an agent doing that task needs.
+**One home per rule.** A rule in two places drifts apart. Do not write down what a
+config enforces; name the gate in one line (`Enforced by: <file>`) and spend the words
+on the judgment the config cannot express. A prohibition an agent needs while it is busy
+with something else belongs in AGENTS.md, which every agent reads.
 
-Every skill opens with a two-line ownership block (`**Owns:**` / `**Does not own:**`)
-naming what it decides and what a named sibling decides. Cross-reference a sibling skill
-by name, never by path, using one of two markers and no other: `**REQUIRED:** <skill>`
-when the agent must load that skill to finish the task, `**BACKGROUND:** <skill>` when
-it only explains why.
+## Structure
 
-Do not write down what a config already enforces. Name the gate in one line
-(`Enforced by: <file> "<setting>".`) and spend the skill's words on the judgment the
-config cannot express — the same principle AGENTS.md states for itself.
+- Open with two lines: `**Owns:**` and `**Does not own:**`, naming the sibling that owns
+  each neighbouring subject.
+- Refer to a sibling by name, never by path: `**REQUIRED:** <skill>` when the work
+  cannot be finished without it, `**BACKGROUND:** <skill>` when it only explains why.
+- Aim for 150 body lines in `SKILL.md`. Move detail that only one branch of the work
+  needs into `references/<topic>.md`, linked with a relative path one level deep.
+- When an example uses code that an app may delete, state the rule in one sentence and
+  give the example in the next. Whoever removes that code can then delete the example
+  and keep a rule that still reads. **BACKGROUND:** `starting-an-app`.
 
-## Write an illustration so it can be deleted
+## A script inside a skill
 
-Some of what a skill teaches is illustrated with code a project built from this template
-may delete. Write those so the illustration can be _deleted_ rather than rewritten:
-state the rule in its own sentence, put the example in the next one, and never make the
-removable code the subject of the sentence that carries the rule. A reader who deletes
-the example is then left with a rule that still reads, instead of a paragraph they have
-to author a replacement for out of code they have not written yet — which is exactly
-where that reader stands, because dropping a subsystem is decided before any module of
-their own exists. Nothing enforces this, and it is the reason the removal procedure asks
-for a deletion rather than a rewrite. **BACKGROUND:** `starting-an-app`, which owns that
-procedure and the lists of files it edits.
+A `.mjs` under `.agents/skills/<name>/scripts/` is linted and type-checked like
+`scripts/**`, but no coverage floor counts it. Keep it a thin command and put branching
+logic in `scripts/lib/`. **REQUIRED:** `writing-repo-scripts`.
 
-## Size and structure
-
-- Target 150 body lines per `SKILL.md`. Enforced maximum: the body-line budget in
-  `tests/skills-frontmatter.test.ts`, counting physical lines after frontmatter, blanks
-  and horizontal rules included.
-- A `references/*.md` file stays under 400 lines and is linked with a relative path one
-  level deep, never with `@` and never as an absolute path.
-
-## Formatting and spell-check apply to the source, not the mirror
-
-`.agents/skills/**` is neither Prettier-ignored nor excluded from `typos` — unlike
-`.claude/skills/`, which is excluded from both because it is generated. Run `pnpm fix`
-before committing a new or edited `SKILL.md`. When a technical term the checker flags is
-unavoidable, add it to `typos.toml`'s `default.extend-words` rather than working around
-the checker.
-
-## Scripts bundled inside a skill
-
-A `.mjs` file shipped under `.agents/skills/<name>/scripts/` is linted and type-checked
-through JSDoc exactly like `scripts/**` — imports limited to `node:*` builtins and
-`scripts/lib/` helpers, `unknown` narrowed through `readKey`/`readString`, explicit
-`node:process`/`node:console` imports. It sits outside `coverage.include`, though, so it
-is never counted toward a coverage floor. Keep it a thin dispatcher and put anything
-with real branching logic in `scripts/` instead, where the floor actually applies.
-**REQUIRED:** the full contract in `writing-repo-scripts`.
-
-## Why this needs its own test
-
-`pnpm agents:check` only proves the two trees are byte-identical; it says nothing about
-whether the source tree is well-formed. Prettier and `typos` format and spell-check the
-file without parsing its frontmatter. A `SKILL.md` whose frontmatter fails to parse,
-whose `name` disagrees with its directory, or whose `description` carries a stray key or
-non-English trigger word passes every one of those checks, mirrors cleanly, and simply
-never loads in either host — nothing reports it. `tests/skills-frontmatter.test.ts` is
-what closes that gap, so before committing a new or changed skill run:
+## Before committing
 
 ```bash
+pnpm fix
 pnpm agents:check
-pnpm test
+pnpm exec vitest run tests/skills-frontmatter.test.ts
 ```

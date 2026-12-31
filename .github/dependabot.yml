@@ -4,12 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Matches `minimumReleaseAge: 10080` in pnpm-workspace.yaml: a version pnpm
-    # would refuse to install must not arrive as a PR either. Dependabot lifts
-    # this for security updates, which is the intended exception — a human
-    # still reviews the diff.
+    # Matches `minimumReleaseAge` in pnpm-workspace.yaml, in days: a version pnpm
+    # would refuse to install must not arrive as a PR either. Off (0) until the
+    # app's first release, and written out because Dependabot waits 3 days when
+    # the key is missing. "Before the first release" in
+    # .agents/skills/starting-an-app/SKILL.md restores 7 in both entries.
+    # Dependabot never applies a cooldown to security updates.
     cooldown:
-      default-days: 7
+      default-days: 0
     commit-message:
       prefix: "deps:"
     open-pull-requests-limit: 10
@@ -42,7 +44,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 0
     commit-message:
       prefix: "ci:"
     open-pull-requests-limit: 10

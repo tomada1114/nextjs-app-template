@@ -17,9 +17,8 @@ description: >
 `src/app/`, the shape of a Route Handler and the handler behind it, `src/proxy.ts`, and
 how configuration reaches any of them. **Does not own:** the `LlmPort` contract and the
 adapter behind it (`integrating-llm`); message catalogs and the locale routing they
-configure (`localizing-ui`); how a test case is written (`writing-tests`) and which
-vitest project it joins (`placing-tests`); TypeScript idiom inside a module
-(`writing-typescript`).
+configure (`localizing-ui`); how a test is written and which vitest project it joins
+(`writing-tests`); TypeScript idiom inside a module (`writing-typescript`).
 
 The zones, the direction imports run in, and what each zone publishes are AGENTS.md's
 Architecture section; their literal patterns and budgets are `eslint.config.mjs`'s

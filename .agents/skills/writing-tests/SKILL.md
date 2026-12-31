@@ -1,24 +1,27 @@
 ---
 name: writing-tests
 description: >
-  Use when writing or reviewing a test under tests/ - a .test.ts or a .test.tsx - or
-  adding the regression test a src/ bug fix needs: naming an it() after behavior,
-  driving a handler factory with new Request(), rendering a page under jsdom with
-  NextIntlClientProvider, running the LlmPort contract suite against an adapter,
-  asserting an error's class and `code`, not its message, sweeping edge cases with
-  it.each, choosing a fake over a mock, replacing a real sleep with vi.useFakeTimers,
-  isolating a filesystem test in mkdtempSync, or fixing a flaky or skipped test.
+  Use when writing, placing or reviewing a test under tests/, or when a coverage run
+  drops below a floor: naming an it() after behavior, choosing the vitest project (unit,
+  component under jsdom, the automation list, smoke), driving a handler factory with new
+  Request(), asserting an error's class and `code`, sweeping edge cases with it.each,
+  choosing a fake over a mock, replacing a real sleep with vi.useFakeTimers, an
+  expectTypeOf or @ts-expect-error assertion, or a flaky or skipped test.
 ---
 
 # Writing Tests
 
-**Owns:** how one test case is written — its name, the interface it asserts through,
-what it asserts, how it fakes the world, and the anti-patterns to reject in review.
-**Does not own:** which file a test lives in, which vitest project it joins, and the
-coverage floors (`placing-tests`); compile-time assertions with `expectTypeOf`
-(`type-testing`); the shape of the error classes a test asserts against
-(`designing-errors`); where the code under test belongs (`building-app-routes`); the
-order of work on a `src/` change, failing test first (`tdd`).
+**Owns:** a test from end to end — its file, its vitest project, the coverage floor over
+what it covers, its name, the interface it asserts through, how it fakes the world, and
+compile-time assertions. **Does not own:** the shape of the error classes a test asserts
+against (`designing-errors`); where the code under test belongs (`building-app-routes`);
+the order of work on a `src/` change, failing test first (`developing-test-first`); what
+a gate file may contain (`changing-gates`).
+
+## Read first, when it applies
+
+- Adding a test file, or a floor failed: [where a test goes](references/placement.md).
+- Asserting on a type: [compile-time assertions](references/type-tests.md).
 
 ## Naming and scope
 

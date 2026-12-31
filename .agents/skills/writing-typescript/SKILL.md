@@ -16,7 +16,7 @@ description: >
 pure, inside a module under `src/**`. **Does not own:** the shape of an error class and
 the `ERR_*` code vocabulary (`designing-errors`); which file a page, a handler or a
 client component belongs in (`building-app-routes`); compile-time assertions with
-`expectTypeOf` (`type-testing`); the `.mjs` files under `scripts/`
+`expectTypeOf` (`writing-tests`); the `.mjs` files under `scripts/`
 (`writing-repo-scripts`).
 
 ## Naming and constants
@@ -97,7 +97,7 @@ client component belongs in (`building-app-routes`); compile-time assertions wit
   wider than what inference would produce, and cover the exported signature with a
   compile-time assertion either way — a hand-written annotation is the standard way to
   accidentally widen a generic that should stay preserved. **BACKGROUND:**
-  `type-testing`.
+  `writing-tests`.
 - Keep exported generics narrow: accept the widest reasonable input, return the
   narrowest true output. `LlmPort.generate` is the worked example — it returns
   `Promise<Result<z.infer<TSchema>, LlmError>>`, so a caller gets its own schema's type
