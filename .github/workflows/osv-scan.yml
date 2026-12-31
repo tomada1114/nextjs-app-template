@@ -30,7 +30,7 @@ jobs:
       # reads GitHub's advisory database: this reads the whole lockfile against
       # OSV, so an advisory on a dependency already present fails here too. The
       # job log is the report; nothing is uploaded, so no write scope is needed.
-      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --lockfile=pnpm-lock.yaml
