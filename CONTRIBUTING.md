@@ -56,11 +56,14 @@ that order.
 
 ## Dependency cooldown
 
-The seven-day dependency cooldown in `pnpm-workspace.yaml` is fail-closed. If an urgent
-security fix is younger than seven days, a maintainer may add the exact package and
-version to `minimumReleaseAgeExclude` in the same reviewed PR as the lockfile update.
-Record the advisory and why waiting is riskier, remove the exception after the version
-ages out, and never use a broad package-only or wildcard exclusion.
+The dependency cooldown in `pnpm-workspace.yaml` is off until the app's first release,
+which restores seven days
+([the procedure](.agents/skills/starting-an-app/SKILL.md#before-the-first-release)).
+From then on it is fail-closed. If an urgent security fix is younger than seven days, a
+maintainer may add the exact package and version to `minimumReleaseAgeExclude` in the
+same reviewed PR as the lockfile update. Record the advisory and why waiting is riskier,
+remove the exception after the version ages out, and never use a broad package-only or
+wildcard exclusion.
 
 ## Pull requests
 
