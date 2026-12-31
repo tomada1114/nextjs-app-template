@@ -2,10 +2,15 @@
 
 ## The one dependency outside pnpm's graph
 
-`.mcp.json` runs `next-devtools-mcp` through `pnpm dlx`, straight from the npm registry,
-with no `package.json` entry and no `pnpm-lock.yaml` line. Every pnpm protection in the
-main skill is a `pnpm`-install-time mechanism, so none of it reaches this file: no
-lockfile pins the resolved version, `minimumReleaseAge` never sees a `dlx` fetch, and
+Each agent reads its own file: Claude Code reads `.mcp.json`, and Codex reads
+`.codex/config.toml`, for a project you trust. Both must register the same servers with
+the same command, arguments and version. Enforced by: `pnpm agents:check`, which also
+refuses an unpinned `pnpm dlx` package.
+
+Both run `next-devtools-mcp` through `pnpm dlx`, straight from the npm registry, with no
+`package.json` entry and no `pnpm-lock.yaml` line. Every pnpm protection in the main
+skill is a `pnpm`-install-time mechanism, so none of it reaches this file: no lockfile
+pins the resolved version, `minimumReleaseAge` never sees a `dlx` fetch, and
 `pnpm audit` never walks a graph this file is not part of. Left unpinned
 (`next-devtools-mcp@latest`), the same commit runs a different tool depending on when it
 happens to be fetched — no lockfile, no cooldown, no review record, for a server that
@@ -22,7 +27,7 @@ as unrelated to this line and is easy to chase in the wrong file.
 
 The fix is a manual substitute for what the lockfile does automatically elsewhere:
 
-- Pin an exact version in the `args` array (`next-devtools-mcp@<version>`) — never
+- Pin an exact version in both files' `args` (`next-devtools-mcp@<version>`) — never
   `@latest` and never a `^`/`~` range. A range here has no lockfile to freeze its
   resolution, so it would still float to whatever is newest each time `pnpm dlx` runs;
   only an exact string is reproducible outside pnpm's graph.

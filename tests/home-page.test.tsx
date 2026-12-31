@@ -10,9 +10,8 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: () => undefined,
 }));
 
-// The home page, rendered the way `writing-tests`/`placing-tests` settle it
-// for issue #12: under jsdom, through Testing Library, with
-// `NextIntlClientProvider` supplying the `locale`/`messages` context that
+// The home page, rendered the way `writing-tests` settles it: under jsdom,
+// through Testing Library, with `NextIntlClientProvider` supplying the `locale`/`messages` context that
 // `src/app/[locale]/layout.tsx` gets for free from the Server Component tree
 // in a real request but a unit test must pass explicitly (see
 // `NextIntlClientProvider`'s own `locale` doc comment). The page carries no

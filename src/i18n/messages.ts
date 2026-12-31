@@ -35,7 +35,7 @@ type DottedKeys<TCatalog> = {
  * cannot notice a key nobody added there. Catching that takes a manifest
  * written by hand, and `tests/messages.test.ts` holds it: nothing under `src/`
  * reads such a list, and a compile-time assertion belongs where the two things
- * it holds together live (`type-testing`).
+ * it holds together live (`writing-tests`).
  */
 export type MessageKey = DottedKeys<Messages>;
 

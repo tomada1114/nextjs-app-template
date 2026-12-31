@@ -94,14 +94,14 @@ const SRC_SEAM = SWAP_EDITS.filter((relative) => relative.startsWith("src/")).so
  *
  * @remarks
  * Prefixes rather than files, deliberately. The adapter is private to the AI
- * layer and may say the name as often as it likes; the skills document the
- * adapter and the swap; and the suites under `tests/` are what hold every
+ * layer and may say the name as often as it likes; the skills and `docs/`
+ * document the adapter and the swap; and the suites under `tests/` hold every
  * assertion in this file, the adapter's own behaviour, and its recorded
  * fixtures. Each grows for reasons that have nothing to do with the seam, so
  * pinning them file by file would produce failures that say nothing and get
  * fixed by editing the expectation.
  */
-const VENDOR_TREES = [ADAPTER_TREE, ".agents/skills/", ".claude/skills/", "tests/"];
+const VENDOR_TREES = [ADAPTER_TREE, ".agents/skills/", "docs/", "tests/"];
 
 /**
  * Files naming the vendor for a reason a swap does not touch.

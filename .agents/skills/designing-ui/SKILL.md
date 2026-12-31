@@ -12,51 +12,37 @@ description: >
 
 # Designing UI
 
-**Owns:** the visual direction and its lock, the theme tokens in `src/app/globals.css`,
-how a shadcn/ui component enters `src/components/`, and the craft rules every screen
-follows. **Does not own:** which zone a component may import from (`building-app-routes`
-and AGENTS.md's Architecture); the TypeScript inside a component (`writing-typescript`);
-the text a component renders (`localizing-ui`); the states a screen renders and its
-accessible names (`building-screens`); settling the direction for a new app the first
-time (`starting-an-app`).
+**Owns:** how a visual direction is settled and followed, the theme tokens in
+`src/app/globals.css`, how a shadcn/ui component enters `src/components/`, and the craft
+rules every screen follows. **Does not own:** the direction itself, which is this app's
+design document (AGENTS.md's "Where to write what" says where); which zone a component
+may import from (`building-app-routes` and AGENTS.md's Architecture); the TypeScript
+inside a component (`writing-typescript`); the text a component renders
+(`localizing-ui`); the states a screen renders and its accessible names
+(`building-screens`); settling the direction for a new app the first time
+(`starting-an-app`).
 
 Nothing here is enforced by a config or a test. A drifted screen passes every gate, so
-the lock below is the check: read it before styling, and compare the rendered screen
-against it afterwards.
+the lock is the check: read it before styling, and compare the rendered screen against
+it afterwards.
 
 ## The lock
 
-DESIGN DIRECTION: UNSETTLED.
+The lock is the filled-in table of the design document: the primary reference, what is
+preserved from it, what is borrowed elsewhere, what each color means, the media allowed,
+what the app rejects, and the one memorable move. A later screen adapts to it; it does
+not renegotiate it.
 
-The template ships no design direction. `src/app/globals.css` carries shadcn/ui's stock
-`neutral` tokens so a copied component renders on day one, and that is all they are —
-not a choice anyone made. While this marker stands, style only with the existing tokens
-and the registry's own classes; do not pick a palette, a typeface or a layout by taste
-to get a screen done. In a project started from the template, stop and say the direction
-is unsettled, then settle it through `starting-an-app` before the first real screen.
+While that document says the direction is unsettled, style only with the existing tokens
+and the registry's own classes. Do not pick a palette, a typeface or a layout by taste
+to get a screen done. Say that the direction is unsettled, and settle it through
+`starting-an-app` before the first real screen.
 
-Settling it replaces the marker with a filled lock of this shape, researched rather than
-invented, and locked — a later screen adapts to it rather than renegotiating it:
-
-```text
-Primary reference:  the one product whose visual system this app follows, and why.
-Preserve:           what is kept from it — canvas, type roles, rules vs. shadows, radii,
-                    density, the column.
-Borrow only:        the specific pieces taken from a second reference, and nothing else.
-Role rules:         which color means what, stated once — the primary action, a status.
-Media strategy:     photography, illustration and graphics allowed, or ruled out.
-Reject:             the genre defaults this app will not ship.
-Memorable move:     the one thing a reader should remember about the screen.
-```
-
-Follow it with a ledger — one row per decision a reader would otherwise take on trust:
-the decision, its source, and why. Then replace the stock values in `globals.css` and
-record the component recipes (primary action, field, card) in a `references/` file next
-to this one.
-
-Research with the user-level `refero-design` skill when it is installed. Without it,
-follow [references/design-lock.md](references/design-lock.md), whose procedure needs no
-other skill and no MCP server.
+Settling it means researching the lock, not inventing it:
+[references/design-lock.md](references/design-lock.md) has the procedure, which needs no
+other skill and no design service. Then replace the stock values in `globals.css`, and
+write the ledger and the component recipes (primary action, field, card) in the same
+document.
 
 ## Foundation
 

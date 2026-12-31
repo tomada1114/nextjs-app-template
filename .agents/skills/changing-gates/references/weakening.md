@@ -13,7 +13,7 @@ exception. Read the actual config for its values.
 | Pre-commit                           | Bypassing hooks, narrowing the staged guard's paths, or running it before formatting        | An unchecked staged blob can reach history; a check of the earlier blob proves nothing about the committed one. |
 | Lint and types                       | Removing a boundary, hiding an error, or broadening an exception to silence it              | The architecture or type guarantee becomes advisory at the exact site that needs it.                            |
 | Coverage and tests                   | Lowering floors, excluding source to lift a percentage, skipping or deleting a failing case | Green stops meaning that the protected behavior was checked.                                                    |
-| Skill mirror                         | Editing the generated tree or bypassing `agents:check`                                      | The two hosts can execute different instructions.                                                               |
+| Agent instructions                   | Loosening `agents:check`, or a rule placed where only one agent reads it                    | Two agents then work on the same code under different instructions.                                             |
 
 A protection that no longer applies is a human decision, explained in the PR with the
 trigger, affected files, and replacement evidence. Fix the cause of a failing gate

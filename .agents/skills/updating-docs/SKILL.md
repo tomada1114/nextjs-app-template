@@ -2,19 +2,19 @@
 name: updating-docs
 description: >
   Decides whether a change owes a documentation update and which surface it lands on:
-  README.md, CONTRIBUTING.md, AGENTS.md, a skill under .agents/skills/, .env.example, or
-  a TSDoc comment on a published symbol. Use when triaging whether a pull request needs
-  a document changed at all, when a rule or an architecture boundary moved and it is
-  unclear which file owns it, when one change must move two files at once, when the
-  quick start or the setup steps drifted, or when deciding that an internal refactor
-  needs no documentation change.
+  README.md, CONTRIBUTING.md, AGENTS.md, one of the app's own documents, a skill under
+  .agents/skills/, .env.example, or a TSDoc comment on a published symbol. Use when
+  triaging whether a pull request needs a document changed at all, when a rule or an
+  architecture boundary moved and it is unclear which file owns it, when one change must
+  move two files at once, when the quick start or the setup steps drifted, or when
+  deciding that an internal refactor needs no documentation change.
 ---
 
 # Updating Documentation
 
 **Owns:** whether a change owes a documentation update, and which surface it lands on.
 **Does not own:** what a TSDoc comment for a given symbol actually says
-(`writing-typescript`); how a skill is authored and mirrored (`authoring-skills`); what
+(`writing-typescript`); how a skill is authored and linked (`authoring-skills`); what
 goes into a message catalog (`localizing-ui`); the procedure behind the README's
 "Starting a new app from this template" section (`starting-an-app`).
 
@@ -26,10 +26,8 @@ change — say so explicitly. Deciding that nothing is needed is a legitimate ou
 this skill, not a shortcut to be double-checked away.
 
 What counts as observable is not this skill's to define. AGENTS.md's "What is contract
-and what is private" holds that list and is its only copy; read it there. A restatement
-here is exactly how the paragraph this replaced went stale — it was still describing a
-published library's signatures, Node floor and installation step long after this
-repository stopped being one.
+and what is private" says what kind of thing it is, and the app's architecture document
+lists its own; read them there.
 
 ## When a change reaches README.md or CONTRIBUTING.md
 
@@ -51,13 +49,19 @@ another's content.
 - `README.md` — the tour: what this template is, how to run it, and where copying it
   into a new app starts. It links to `AGENTS.md` and `CONTRIBUTING.md` instead of
   repeating them, so it must not grow a second command index or a second rule list.
-- `AGENTS.md` — the agent-facing guide: the architecture, the zone boundaries, the Quick
-  reference command index, the rules, and the Skills routing table. A changed boundary,
-  gate rule, or `pnpm` command lands here.
+- `AGENTS.md` — the agent-facing guide: the zone boundaries, the command index, the
+  rules, and the Skills table. A changed boundary, gate rule, or `pnpm` command lands
+  here. It is written to be copied into another app unchanged, and it has a size limit,
+  because Codex truncates a longer one, so it holds nothing true of this app alone.
+- The app's own documents — what this app is for, how its modules fit together, its
+  design direction, each with the reasons. AGENTS.md's "Where to write what" table says
+  which file. A decision is rewritten there in the present tense when it changes; the
+  old one stays in git.
 - `CONTRIBUTING.md` — local setup, the dependency cooldown, and the pull request
   process. Nothing here is published, so it describes no release step.
 - `.agents/skills/<name>/SKILL.md` — the conventions of one kind of change, loaded on
-  demand. `authoring-skills` owns how one is written, mirrored, and checked.
+  demand and true in any app on this stack. `authoring-skills` owns how one is written,
+  linked, and checked.
 - `.env.example` — every environment name the process reads, shipped with an empty
   value. It is the file to open when the question is what exists.
 - TSDoc in `src/**` — a published symbol's contract. An interface several
@@ -65,8 +69,8 @@ another's content.
   reads instead of reading the implementation that happens to ship. `writing-typescript`
   owns what the comment says; this skill owns only whether one is owed.
 
-There is no `CHANGELOG.md` and no `docs/` tree here. A pull request explains itself in a
-line or two, and `.github/PULL_REQUEST_TEMPLATE.md` owns that — do not reinstate either.
+There is no change log and no decision log. A pull request explains itself in a line or
+two, and `.github/PULL_REQUEST_TEMPLATE.md` owns that — do not start either.
 
 ## A skill is documentation; editing one is usually not a doc change
 
@@ -87,17 +91,18 @@ Some facts have two readers, and a pull request that changes one copy owes the o
 the same change. Where the last column names a test, a miss fails the suite; where it
 says "review", nothing catches it but the reader of the diff.
 
-| When you change                                            | Also change                                                    | Caught by                          |
-| ---------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------- |
-| A skill added, renamed or deleted                          | Its row in AGENTS.md's Skills table                            | `tests/skills-frontmatter.test.ts` |
-| A hand-run `package.json` script added, renamed or removed | Its line in AGENTS.md's Quick reference, in the matching block | review                             |
-| An environment variable `src/server/env.ts` reads          | `.env.example`, with an empty value                            | `tests/server-env.test.ts`         |
-| A locale in `src/i18n/locales.ts`                          | A catalog under `messages/` holding every key `en.json` has    | `tests/messages.test.ts`           |
-| A gate, or the narrowest check for one kind of change      | Its row in AGENTS.md's "Validating a change" table             | review                             |
+| When you change                                            | Also change                                                  | Caught by                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------- |
+| A skill added, renamed or deleted                          | Its row in AGENTS.md's Skills table                          | `tests/skills-frontmatter.test.ts` |
+| A hand-run `package.json` script added, renamed or removed | Its line in AGENTS.md's command index, in the matching block | review                             |
+| An environment variable `src/server/env.ts` reads          | `.env.example`, with an empty value                          | `tests/server-env.test.ts`         |
+| A locale in `src/i18n/locales.ts`                          | A catalog under `messages/` holding every key `en.json` has  | `tests/messages.test.ts`           |
+| A gate, or the narrowest check for one kind of change      | Its row in AGENTS.md's "Validating a change" table           | review                             |
 
-**BACKGROUND:** `smart-commit` for the pairs that must share a commit rather than only a
-pull request — the lockfile, the skill mirror, a `src/` change and its test. Adding a
-script reaches more than two files; **REQUIRED:** `writing-repo-scripts` for that list.
+**BACKGROUND:** `committing-changes` for the pairs that must share a commit rather than
+only a pull request — the lockfile, a skill's symlink, a `src/` change and its test.
+Adding a script reaches more than two files; **REQUIRED:** `writing-repo-scripts` for
+that list.
 
 ## The checklist owns the mechanical items
 
@@ -117,18 +122,12 @@ does not need a sentence here.
 
 ## Nothing verifies a fenced example
 
-No gate in this repository compiles or runs a code block in a document, and none checks
-that a documented command still exists. Do not add one — a lint rule or a checklist item
-promising it would be one more thing to keep true, and a document that claims a gate it
-does not have is worse than one that stays silent.
+`pnpm agents:check` resolves every relative link in a document. No gate compiles or runs
+a code block, and none checks that a documented command still exists. Do not add one — a
+lint rule or a checklist item promising it would be one more thing to keep true, and a
+document that claims a gate it does not have is worse than one that stays silent.
 
 That leaves a discipline instead. Keep a fenced example to something a reader can check
 by eye — a command, a request body, a path. When the example has to be runnable, put the
 runnable thing in `src/`, where a test already calls it, and have the document point at
 it rather than copy it.
-
-## Generated trees are off-limits
-
-`.claude/skills/` is a generated mirror of `.agents/skills/` (`pnpm agents:sync`) —
-never hand-edit it, and never include it in a documentation sweep. Edit the authored
-file and re-run the sync; `authoring-skills` owns the rest.

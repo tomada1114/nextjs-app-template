@@ -17,10 +17,10 @@ description: >
 renders it — `messages/*.json`, the typed key union in `src/i18n/messages.ts`, the
 locale-aware modules under `src/i18n/`, and the one mapping from a UI locale to the LLM
 port's `outputLanguage`. **Does not own:** the shape of a page, layout, Route Handler or
-`src/proxy.ts` (`building-app-routes`); how a rendered test case is written
-(`writing-tests`) and which vitest project it joins (`placing-tests`); TypeScript idiom
-inside a module (`writing-typescript`); dropping a locale when turning this template
-into an app (`starting-an-app`).
+`src/proxy.ts` (`building-app-routes`); how a rendered test is written and which vitest
+project it joins (`writing-tests`); TypeScript idiom inside a module
+(`writing-typescript`); dropping a locale when turning this template into an app
+(`starting-an-app`).
 
 ## A tree full of Japanese is not a violation
 

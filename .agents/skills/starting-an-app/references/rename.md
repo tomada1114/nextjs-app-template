@@ -77,12 +77,12 @@ rename unchanged and is most of what starting from this template buys:
 - **The guard engine** — `scripts/lib/guard/` and `scripts/check-staged.mjs`, the one
   mechanical layer this repository ships and the only thing standing between a secret
   and the commit history. It is language-agnostic; keep it whatever the app becomes.
-- **The skills** under `.agents/skills/` and their generated mirror. Drop one only when
-  the subject it owns actually leaves the repository — removing the AI layer removes
-  `integrating-llm`, and `tests/ai-layer-removal.test.ts` names it rather than leaving
-  the call to memory. **REQUIRED:** `authoring-skills` for the loop that keeps the two
-  trees identical, and for the AGENTS.md Skills table row that
-  `tests/skills-frontmatter.test.ts` requires in both directions.
+- **AGENTS.md and the skills** under `.agents/skills/`, with their symlinks. They hold
+  what is true of any app on this stack; what is true of yours goes in the app's own
+  documents. Drop a skill only when the subject it owns leaves the repository — removing
+  the AI layer removes `integrating-llm`, and `tests/ai-layer-removal.test.ts` names it
+  rather than leaving the call to memory. **REQUIRED:** `authoring-skills` for the
+  symlink and the AGENTS.md table row that leave with it.
 - **The label workflow** — `.github/labels.yml`, `scripts/sync-labels.mjs` behind
   `pnpm repo:labels`, and `.github/workflows/pr-label.yml`. Run `pnpm repo:labels`
   against the new repository early: the workflow only ever _applies_ a label, and when

@@ -81,8 +81,8 @@ Some protections are repository settings rather than files, and "Use this templa
 not copy them. They apply only when enabled: secret scanning and push protection,
 Dependabot alerts and security updates, private vulnerability reporting itself, and the
 `main` ruleset that `pnpm repo:ruleset` applies from `.github/rulesets/main.json`.
-AGENTS.md's "GitHub settings a new repository must enable" lists them and why each
-matters.
+[GitHub settings](.agents/skills/starting-an-app/references/github-settings.md) lists
+them and why each matters.
 
 ## Patched dependencies
 

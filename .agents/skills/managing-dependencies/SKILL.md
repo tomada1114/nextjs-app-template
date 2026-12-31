@@ -131,9 +131,9 @@ the protections rather than quieting the failure.
 
 ## The one dependency outside pnpm
 
-Follow [the MCP server procedure](references/mcp-servers.md) for the manually pinned
-`.mcp.json` server: it is outside pnpm's lockfile and bot updates. Adding a server still
-needs the dependency sign-off above.
+Follow [the MCP server procedure](references/mcp-servers.md) for the server pinned by
+hand in `.mcp.json` and `.codex/config.toml`: it is outside pnpm's lockfile and bot
+updates. Adding a server still needs the dependency sign-off above.
 
 ## TypeScript version ceiling
 

@@ -4,8 +4,9 @@
 pull request must report green before it can merge. Each `context` is a job's display
 name — `name:` when the job sets one, its id otherwise, with a matrix value expanded —
 matched as a plain string. The live ruleset on GitHub is a copy of that file, applied by
-hand with `pnpm repo:ruleset`; AGENTS.md's "GitHub settings a new repository must
-enable" holds what the ruleset protects and why it has no bypass actor.
+hand with `pnpm repo:ruleset`. It has no bypass actor on purpose: an agent's `gh` runs
+with the owner's token, so any bypass the owner holds, every agent holds.
+**BACKGROUND:** `starting-an-app` for the rest of what it protects.
 
 Three CI edits therefore move `main.json` in the same pull request:
 

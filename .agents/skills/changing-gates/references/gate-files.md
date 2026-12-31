@@ -105,35 +105,16 @@ ruleset only follows once the owner re-runs `pnpm repo:ruleset`:
 
 ## `lefthook.yml`
 
-The hook is deliberately narrow, and AGENTS.md's "Enforcement layers" holds the argument
-for why. The bar for a new or changed job follows from it: it must never fire on
-intended work — test it against a normal commit before trusting it to catch a bad one.
+The hook is deliberately narrow, and [enforcement-layers.md](enforcement-layers.md)
+holds the argument for why, along with how it is installed and verified. The bar for a
+new or changed job follows from it: it must never fire on intended work — test it
+against a normal commit before trusting it to catch a bad one.
 
-A changed job only reaches an author whose clone has the hook, and what puts it there is
-lefthook's own `postinstall`, allowlisted in `pnpm-workspace.yaml`, on every non-CI
-`pnpm install`. Nothing here re-installs it: `package.json`'s `prepare` script runs
-`scripts/verify-hooks.mjs`, which **verifies and never writes**, because the defect
-issue #81 was really about is that lefthook's postinstall cannot fail — it ignores the
-exit status of the `lefthook install -f` it spawns, so a hook that could not be written
-leaves the install green and silent.
-
-The verifier checks both halves, and neither is redundant. `lefthook.yml` has to declare
-a `pre-commit` block, because `lefthook install` run without a config _creates a blank
-one_, reports success and exits 0 — an empty gate that installs cleanly. And a lefthook
-pre-commit hook has to exist at the path `git rev-parse --git-path hooks` resolves to,
-which is asked rather than assumed: `core.hooksPath` set to a writable directory is
-perfectly fine and is not a defect, and a linked worktree's hooks live in the shared
-common directory. Verification skips only where it is meaningless (`CI` set, not a Git
-work tree root, no `lefthook` in `node_modules`) and otherwise fails the install with an
-`ERR_HOOKS_*` report naming `ALLOW_MISSING_GIT_HOOKS=1`, the one deliberate opt-out.
-`tests/verify-hooks.test.ts` pins that behaviour against throwaway `git init`
-repositories and the real lefthook, the `prepare` entry included; it isolates `HOME` and
-`XDG_CONFIG_HOME` rather than relying on `isolatedGitEnv`, which strips `GIT_*` and so
-cannot keep a developer's global `core.hooksPath` out of a fixture repository.
-
-Pointing `prepare` at an installer instead is the change to reject: it repeats what
-lefthook already does, and repeats it just as silently, which leaves AGENTS.md's "every
-author, any tool" row resting on an install nobody checked.
+Do not point `package.json`'s `prepare` at an installer. It would repeat what lefthook's
+`postinstall` already does, just as silently, where `scripts/verify-hooks.mjs` reports
+the hook that did not land. `tests/verify-hooks.test.ts` pins that against throwaway
+repositories; it isolates `HOME` and `XDG_CONFIG_HOME`, because `isolatedGitEnv` strips
+only `GIT_*` and would let a developer's global `core.hooksPath` into a fixture.
 
 Job ordering is load-bearing rather than incidental. `format` runs alone before the
 parallel group so `eslint`, `typecheck` and `check:staged` see the formatted, re-staged
@@ -278,7 +259,7 @@ Traps that have cost time here:
   is omitted from the positive `unit`, `component`, `automation` lists in `test`,
   `test:coverage`, `test:watch` and `test:related`, because it serves `pnpm build`'s
   output and there is none in ci.yml's `test` job. Which project a file joins, and the
-  value of any threshold, are `placing-tests`. What belongs here is that `extends: true`
+  value of any threshold, are `writing-tests`. What belongs here is that `extends: true`
   is what carries the shared `allowOnly`/restore/unstub settings into a project: a
   hand-written project object without it drops them silently.
 - `next.config.ts` is a gate as well as a build config: `agentRules: false` is what

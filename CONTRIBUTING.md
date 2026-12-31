@@ -2,15 +2,15 @@
 
 ## Setup
 
-Use Node.js 24 and pnpm 11 through Corepack. `pnpm check:source` also needs a `python3`
-on `PATH`, for the shipping-issues skill's script tests (`pnpm test:skills`):
+Install the Node.js version in `.node-version`, then:
 
 ```sh
-node --version
-corepack enable
-corepack pnpm@11.18.0 install --frozen-lockfile
+scripts/setup.sh
 pnpm check:quick
 ```
+
+The script gets the pnpm version `package.json` pins and installs from the lockfile. A
+cloud environment runs the same script.
 
 Use the Node 24 version in `.node-version`; the running version must satisfy
 `package.json`'s `devEngines.runtime.version`, which excludes other major versions —

@@ -17,8 +17,8 @@ what order, from which server — and what that evidence looks like in a pull re
 **Does not own:** the rules for starting a server beside the developer's, which
 AGENTS.md's "Running a server without taking over the developer's" states and this skill
 follows; writing a page or a Route Handler (`building-app-routes`); a smoke assertion's
-body and file (`writing-tests`, `placing-tests`); the visual review of a screen
-(`designing-ui`); the pull request's mechanics (`create-pr`).
+body and file (`writing-tests`); the visual review of a screen (`designing-ui`); the
+pull request's mechanics (`opening-pull-requests`).
 
 No browser and no E2E harness, deliberately — `tests/server-smoke.test.ts` records the
 decision. Nothing here adds one, and proposing one is a dependency and a gate change,
@@ -35,10 +35,11 @@ Stop at the first tier that shows what the change does.
 2. **A server of your own, then `curl`.** For what the suite does not ask: a page's
    HTML, a status code, a header, a redirect from the locale proxy, a Route Handler's
    JSON. See "Starting and stopping your own server" below.
-3. **The next-devtools MCP server**, on a host that has it registered (this repository
-   registers it in `.mcp.json`). It answers only for a `next dev` server: errors with
-   source-mapped stacks, the route list, compilation issues across every route, and the
-   project path the server runs from.
+3. **The next-devtools MCP server.** This repository registers it in `.mcp.json` for
+   Claude Code and in `.codex/config.toml` for Codex, which loads that file only for a
+   project you trust. It answers only for a `next dev` server: errors with source-mapped
+   stacks, the route list, compilation issues across every route, and the project path
+   the server runs from.
 4. **A browser tool the host provides**, for what only a client shows: behavior after
    hydration, a console error, a focus move. Use it only when it neither opens a window
    on the developer's screen nor takes focus; otherwise this tier is the human's.
@@ -79,7 +80,7 @@ Stop at the first tier that shows what the change does.
   version, so read it from `nextjs_index` rather than from here.
 - Its `browser_eval` tool drives no browser: it points at installing a separate browser
   CLI. That is a new dependency, not a step of a check — stop and ask.
-- Its version pin in `.mcp.json` is `managing-dependencies`' subject.
+- Its version pin in both files is `managing-dependencies`' subject.
 
 ## Is it the fresh build of this checkout?
 

@@ -1,0 +1,7 @@
+# Codex loads this file only for a project you trust. It holds MCP servers and
+# nothing else: a rule or a hook here would bind one agent and no one else.
+# Keep each server in step with .mcp.json; `pnpm agents:check` compares them.
+
+[mcp_servers.next-devtools]
+command = "pnpm"
+args = ["dlx", "next-devtools-mcp@0.4.0"]

@@ -5,10 +5,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // A malformed skill is the one failure no other gate can see. `pnpm
-// agents:check` compares two trees byte-for-byte, Prettier formats the file
-// and `typos` spell-checks it, so a SKILL.md whose `name` disagrees with its
-// directory — or whose frontmatter does not parse at all — mirrors cleanly,
-// passes every check, and simply never loads in Claude Code.
+// agents:check` judges links and content, Prettier formats the file and
+// `typos` spell-checks it, so a SKILL.md whose `name` disagrees with its
+// directory — or whose frontmatter does not parse at all — passes every one of
+// them, and simply never loads in Codex or Claude Code.
 // Nothing reports it; the skill is just silently absent.
 //
 // The frontmatter this repository writes is deliberately small (two keys, one

@@ -17,7 +17,7 @@ description: >
 `vitest.config.ts`, `.prettierrc.json`, `next.config.ts`) — and which gate can see a
 given change at all. **Does not own:** adding a dependency the config then configures
 (`managing-dependencies`); a coverage floor's value or which vitest project a test joins
-(`placing-tests`); a `.mjs` under `scripts/` that a gate invokes
+(`writing-tests`); a `.mjs` under `scripts/` that a gate invokes
 (`writing-repo-scripts`); what `src/proxy.ts` does and where it belongs
 (`building-app-routes`); `.github/labels.yml` (`triaging-issues`).
 
@@ -61,7 +61,9 @@ by a human.
 Follow [the per-file guide](references/gate-files.md) when editing a workflow,
 `lefthook.yml`, the staged guard, or a tool config. It holds the specific traps and
 review obligations. Use [the weakening guide](references/weakening.md) to assess what
-protection an edit removes and what its review must explain.
+protection an edit removes and what its review must explain. Before adding a rule, read
+[what each layer can and cannot see](references/enforcement-layers.md): a rule belongs
+in a script the hook and CI both call, never in a mechanism only one agent has.
 
 ## What no gate here sees
 

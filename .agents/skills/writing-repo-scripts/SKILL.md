@@ -15,10 +15,9 @@ description: >
 
 **Owns:** the authoring contract for `scripts/**/*.mjs` — imports, typing, git safety,
 the stderr contract, and every place a new script must reach. **Does not own:**
-authoring a skill or mirroring it into `.claude/skills/` (`authoring-skills`); where a
-script's tests live and its coverage floor (`placing-tests`); the `ERR_<STAGE>_*` code
-vocabulary shared with `src/` (`designing-errors`); wiring a script into a gate
-(`changing-gates`).
+authoring a skill (`authoring-skills`); where a script's tests live and its coverage
+floor (`writing-tests`); the `ERR_<STAGE>_*` code vocabulary shared with `src/`
+(`designing-errors`); wiring a script into a gate (`changing-gates`).
 
 ## Why `.mjs`, not `.ts`
 
@@ -124,22 +123,21 @@ code, and the next safe command to run — and never a secret or an absolute hom
 **REQUIRED:** `designing-errors` for the `ERR_<STAGE>_*` code vocabulary a new script's
 errors should join.
 
-Worked example, the report `scripts/sync-agents.mjs` prints when `pnpm agents:check`
-finds the mirror out of step with its source:
+Worked example, a report `scripts/check-agents.mjs` prints when `pnpm agents:check`
+finds a reference to a skill that is not there:
 
 ```
-ERR_AGENTS_DRIFT: .claude/skills/ is not a copy of .agents/skills/.
-Expected: a byte-identical mirror of .agents/skills/.
-Actual:
-  differs: .claude/skills/writing-repo-scripts/SKILL.md
-Next: run `pnpm agents:sync`.
+ERR_AGENTS_UNKNOWN_SKILL: AGENTS.md:131 sends a reader to a skill this repository does not have.
+Expected: a directory under .agents/skills/
+Actual: writing-poems
+Next: name a skill that exists, or write the needed step down here.
 ```
 
 ## Coverage
 
 A new script is covered by the `scripts/**` coverage floor from the moment it exists —
 an untested file counts as 0%, not as absent from the measurement. **BACKGROUND:**
-`placing-tests` explains why `scripts/**` and `scripts/lib/guard/**` carry their own
+`writing-tests` explains why `scripts/**` and `scripts/lib/guard/**` carry their own
 floors instead of `src/**`'s.
 
 ## A script that writes to GitHub
@@ -154,8 +152,8 @@ floors instead of `src/**`'s.
 - Its tests never reach GitHub: the `gh` runner is a parameter, and the test hands in an
   in-memory fake, as `tests/sync-labels.test.ts` and `tests/apply-ruleset.test.ts` do.
 - Running it against the live repository is a remote write, so it needs the sign-off
-  AGENTS.md's "Security and human approval" describes, and its Quick-reference line goes
-  in the "Writes to GitHub" block.
+  AGENTS.md's "Security and human approval" describes, and its line in the command index
+  says "writes to GitHub".
 
 ## Adding a script
 
@@ -164,10 +162,10 @@ pull request:
 
 1. Its test, `tests/<script>.test.ts`, with an entry in `vitest.config.ts`'s
    `automationTests` list when it spawns a process or touches the filesystem.
-   **REQUIRED:** `placing-tests`.
+   **REQUIRED:** `writing-tests`.
 2. A `package.json` script, when a person or an agent runs it by hand.
-3. That script's line in AGENTS.md's Quick reference, in the block that says how it may
-   be run: "Checks an agent runs", "Long-running", or "Writes to GitHub".
+3. That script's line in AGENTS.md's "Set-up and commands": the first block for a check
+   that ends, the second for one that does not end or that writes to GitHub.
 4. A row in AGENTS.md's "Validating a change" table only when no existing row covers
    what it checks — "A script under `scripts/`" already covers editing it.
 5. When a gate runs it — `check:source`, a `ci.yml` step, or `lefthook.yml` —

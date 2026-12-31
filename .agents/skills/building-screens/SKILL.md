@@ -17,7 +17,7 @@ and what a screen owes a reader who does not use a mouse or does not see the col
 **Does not own:** which file is a Server or a Client Component (`building-app-routes`);
 the tokens, focus ring, motion, contrast and the human review (`designing-ui`); the
 catalog keys a screen reads (`localizing-ui`); the body and file of the tests below
-(`writing-tests`, `placing-tests`); the order of work (`tdd`).
+(`writing-tests`); the order of work (`developing-test-first`).
 
 A screen that renders only its happy path passes every gate here. `pnpm build` never
 throws inside a page on purpose, and no test fails because an error boundary is missing:

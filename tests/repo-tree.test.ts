@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -21,6 +21,7 @@ describe("the walk that feeds tests/repo-tree.ts's callers", () => {
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), "repo-tree-walk-"));
     mkdirSync(path.join(root, "secrets"));
+    mkdirSync(path.join(root, ".agents", "skills", "example"), { recursive: true });
     mkdirSync(path.join(root, ".claude", "skills"), { recursive: true });
     for (const relative of [
       "secrets/token.txt",
@@ -30,11 +31,15 @@ describe("the walk that feeds tests/repo-tree.ts's callers", () => {
       ".env.example",
       ".claude/settings.local.json",
       ".claude/settings.json",
-      ".claude/skills/example.md",
+      ".agents/skills/example/SKILL.md",
       "README.md",
     ]) {
       writeFileSync(path.join(root, relative), body);
     }
+    symlinkSync(
+      "../../.agents/skills/example",
+      path.join(root, ".claude", "skills", "example"),
+    );
     // What `.git` is inside a linked worktree: a pointer file, not a directory.
     writeFileSync(path.join(root, ".git"), "gitdir: /elsewhere/.git/worktrees/1\n");
   });
@@ -55,14 +60,16 @@ describe("the walk that feeds tests/repo-tree.ts's callers", () => {
     expect(walk(root)).not.toContain(".claude/settings.local.json");
   });
 
-  it("still walks .claude/skills/, which the generated skill mirror lives under", () => {
-    expect(walk(root)).toContain(".claude/skills/example.md");
+  it("reads a skill once, at its authored path and not through its .claude/skills link", () => {
+    expect(walk(root).filter((file) => file.endsWith("SKILL.md"))).toStrictEqual([
+      ".agents/skills/example/SKILL.md",
+    ]);
   });
 
   it("reads the tracked env example, the shared Claude settings and no real dotenv, direnv, or personal settings file", () => {
     expect(walk(root).sort()).toStrictEqual([
+      ".agents/skills/example/SKILL.md",
       ".claude/settings.json",
-      ".claude/skills/example.md",
       ".env.example",
       "README.md",
     ]);

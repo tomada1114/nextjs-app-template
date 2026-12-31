@@ -18,7 +18,10 @@ model is one environment variable, `LLM_MODEL`, rather than a code change — wh
 project that wants no model at all deletes the layer in one piece instead of unpicking
 it, which a test keeps true rather than a convention.
 
-`AGENTS.md` describes the architecture and the rules; this file is the tour.
+It is set up to be developed with Codex, with Claude Code, or by hand, under the same
+rules: `AGENTS.md` holds what every change is held to, `.agents/skills/` how each kind
+of change is made, and [`docs/`](docs/README.md) what is specific to this application.
+This file is the tour.
 
 ## Quick start
 
@@ -94,14 +97,13 @@ and recorded provider responses keep ordinary checks offline.
 
 Copy the tree, then work through
 [`starting-an-app`](.agents/skills/starting-an-app/SKILL.md), which owns the procedure
-and the order it runs in: rename first, then decide whether to keep the language-model
-layer or remove it whole, then decide the locales, then settle the design direction
-before the first screen of your own, then run `pnpm check:source` once.
+and the order it runs in: rename first, then describe the product, decide whether to
+keep the language-model layer or remove it whole, decide the locales, settle the design
+direction before the first screen of your own, and run `pnpm check:source` once.
 
 The template ships shadcn/ui's stock neutral tokens so a copied component renders, not a
-design anyone chose — `src/app/globals.css` and the
-[`designing-ui`](.agents/skills/designing-ui/SKILL.md) skill both say so, and the same
-placeholder inventory below reports it until the direction is settled.
+design anyone chose — `src/app/globals.css` and [`docs/design.md`](docs/design.md) both
+say so, and the placeholder inventory below reports it until the direction is settled.
 
 The rename is what the title, the description and the author above are waiting for —
 they are this template's own identity strings, deliberately left as placeholders.
@@ -116,12 +118,14 @@ supply-chain policy; `designing-ui` holds the workaround.
 This package is private: nothing here is packed, published, or consumed as a tarball.
 
 ```sh
-corepack pnpm@11.18.0 install --frozen-lockfile
+scripts/setup.sh
 pnpm check:quick
 ```
 
-The install puts the Git hooks in place on its own — lefthook's `postinstall` does it,
-on every non-CI install — and `package.json`'s `prepare` script then runs
+`scripts/setup.sh` checks Node, gets the pinned pnpm and installs from the lockfile. It
+is also the set-up command for a Codex or Claude Code cloud environment, and it needs no
+secret. The install puts the Git hooks in place on its own — lefthook's `postinstall`
+does it, on every non-CI install — and `package.json`'s `prepare` script then runs
 `scripts/verify-hooks.mjs`, which fails the install if the pre-commit hook did not
 actually land. So there is no setup step for the hooks; `pnpm hooks:install` is the
 repair when that check reports one is needed.

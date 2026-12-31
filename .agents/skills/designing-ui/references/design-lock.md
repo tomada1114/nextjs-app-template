@@ -1,19 +1,19 @@
 # Researching the lock and measuring its tokens
 
-Two procedures `designing-ui` points at: how to research a direction (or a screen with
-no precedent) when no research skill or tool is installed, and how to compute the
-contrast ratio of a token pair from `src/app/globals.css`.
+Two procedures `designing-ui` points at: how to research a direction, or a screen with
+no precedent, and how to compute the contrast ratio of a token pair from
+`src/app/globals.css`.
 
-## Research, when there is no `refero-design`
+## Research
 
 Nothing below needs a named skill, an MCP server, or a browsing tool. A session that can
-open web pages uses them; one that cannot asks the owner for the names and links, and
-still does the writing itself.
+open web pages, or that has a design-reference service connected, uses it; one that
+cannot asks the owner for the names and links, and still does the writing itself.
 
-1. **Start from the product, not the palette.** Read the product description in
-   AGENTS.md, once it has one, or ask the owner: who uses the app, what the main screen
-   is for, and what the app must never feel like. Every later choice is judged against
-   that answer, not against taste.
+1. **Start from the product, not the palette.** Read the app's product description, once
+   it has one, or ask the owner: who uses the app, what the main screen is for, and what
+   the app must never feel like. Every later choice is judged against that answer, not
+   against taste.
 2. **Collect three to five references in the same category** — shipped products a user
    of this app would also use, not concept shots or a gallery of mockups. For each,
    write one line on what to keep and one on what to leave.

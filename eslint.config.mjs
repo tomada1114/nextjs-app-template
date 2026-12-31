@@ -133,10 +133,8 @@ const COMPONENTS_LOOK_ONLY_DOWNWARD =
 
 export default defineConfig([
   // Only generated trees are ignored; everything hand-written is linted,
-  // including repository automation and config files. `.claude/skills/` is a
-  // generated mirror of `.agents/skills/` (`pnpm agents:sync`), where the real
-  // files are linted at their real path — linting the copy too would report
-  // the same violation twice, at a path nobody may edit.
+  // including repository automation and config files. `.claude/skills/` holds
+  // symlinks into `.agents/skills/`, whose files are linted at their real path.
   // `.claude/worktrees/` holds full working copies created by agent sessions,
   // linted in their own checkout.
   // A `tests/fixtures/` file is malformed on purpose, so linting it reports
@@ -495,7 +493,7 @@ export default defineConfig([
       // An assertion outside a test reports nothing when it fails, and a test
       // with no assertion passes whatever the code does. `expectTypeOf` is
       // listed because a case whose whole assertion is type-level — see the
-      // `type-testing` skill — has no runtime `expect` and is not meant to;
+      // `writing-tests` skill — has no runtime `expect` and is not meant to;
       // without it here, `expect-expect` would report such a case as
       // assertion-less.
       "vitest/no-standalone-expect": "error",

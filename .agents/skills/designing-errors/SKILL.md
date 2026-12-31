@@ -106,7 +106,7 @@ what happened, and a copy breaks that.
   which provider produced it. Add a member there, once, rather than per adapter: a new
   member changes what every adapter promises.
 - Under `scripts/**`, the code carries the stage prefix of the check that raised it
-  (`ERR_AGENTS_*` in `scripts/sync-agents.mjs`, `ERR_LABELS_*` in
+  (`ERR_AGENTS_*` in `scripts/check-agents.mjs`, `ERR_LABELS_*` in
   `scripts/lib/labels-manifest.mjs`, `ERR_GIT_*`, `ERR_GH_*`), so the code alone —
   without opening the script — tells you which check to go read. Pick an existing stage
   prefix over inventing a new one when the failure belongs to a check that already has
@@ -119,10 +119,10 @@ what happened, and a copy breaks that.
 ## Changing a `code`
 
 Nothing here is published, so this is not a semver decision. It is still a contract
-change: AGENTS.md counts the `ERR_LLM_*` codes and the `error.code` vocabulary of the
-HTTP surface among the things a caller outside the process observes, so adding,
-renaming, or removing one changes what a client's `switch` compiles against and what an
-operator's alerting matches on.
+change: the `error.code` vocabulary of an HTTP route is what a caller outside the
+process observes, and a zone's exported codes are what the zone above it branches on, so
+adding, renaming, or removing one changes what a client's `switch` compiles against and
+what an operator's alerting matches on.
 
 - Say so in the PR body, in one line naming the old code, the new one, and what a client
   has to change. A code that changes silently is one nobody downstream finds out about
